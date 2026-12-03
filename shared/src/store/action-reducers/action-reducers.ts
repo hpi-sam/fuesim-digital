@@ -72,7 +72,9 @@ type ExtractAction<R> = R extends ActionReducer<infer A> ? A : never;
  * A map that maps from each `Action.type` to the corresponding `ActionReducer`.
  */
 type ExerciseActionTypeDictionary = {
-    [_ActionReducer in ExerciseActionReducer as ExtractAction<_ActionReducer>['type']]: _ActionReducer;
+    [
+        _ActionReducer in ExerciseActionReducer as ExtractAction<_ActionReducer>['type']
+    ]: _ActionReducer;
 };
 
 /**

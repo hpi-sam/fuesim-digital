@@ -39,8 +39,7 @@ export function tryGetElement<
     State extends ExerciseState | WritableDraft<ExerciseState>,
 >(state: State, elementType: ElementType, elementId: UUID) {
     return state[elementTypePluralMap[elementType]][elementId] as
-        | State[ElementTypePluralMap[ElementType]][UUID]
-        | undefined;
+        State[ElementTypePluralMap[ElementType]][UUID] | undefined;
 }
 
 export function getElementByPredicate<

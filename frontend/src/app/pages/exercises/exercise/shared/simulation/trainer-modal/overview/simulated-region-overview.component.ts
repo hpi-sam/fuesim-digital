@@ -36,11 +36,7 @@ import { OtherTransferPointTabComponent } from '../../../transfer-point-overview
 import { SimulatedRegionOverviewBehaviorTabComponent } from '../tabs/behavior-tab/simulated-region-overview-behavior-tab.component';
 
 type NavIds =
-    | 'behaviors'
-    | 'general'
-    | 'patients'
-    | 'transferPoint'
-    | 'vehicles';
+    'behaviors' | 'general' | 'patients' | 'transferPoint' | 'vehicles';
 
 /**
  * We want to remember the last selected nav item, so the user doesn't have to manually select it again.

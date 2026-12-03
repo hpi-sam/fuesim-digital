@@ -232,8 +232,8 @@ export class MeasureTemplateOverviewPageComponent {
         for (const property of alarmProperties) {
             property.alarmGroups = [
                 ...new Set(
-                    property.alarmGroups.flatMap(
-                        (ref) => exerciseAlarmGroupIdsByRef.get(ref)!
+                    property.alarmGroups.flatMap((ref) =>
+                        exerciseAlarmGroupIdsByRef.get(ref)!
                     )
                 ),
             ];

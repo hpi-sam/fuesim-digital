@@ -6,14 +6,11 @@ import type {
 
 export abstract class BaseRepository {
     protected readonly databaseConnection:
-        | DatabaseConnection
-        | DatabaseTransaction;
+        DatabaseConnection | DatabaseTransaction;
 
     public constructor(
         databaseConnection:
-            | BaseRepository
-            | DatabaseConnection
-            | DatabaseTransaction
+            BaseRepository | DatabaseConnection | DatabaseTransaction
     ) {
         if (databaseConnection instanceof BaseRepository) {
             this.databaseConnection = databaseConnection.databaseConnection;

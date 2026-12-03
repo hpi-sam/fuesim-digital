@@ -8,13 +8,7 @@ import type { AuthService } from '../auth/auth-service.js';
 import { PermissionDeniedError, ApiError } from './http.js';
 
 export type HttpMethod =
-    | 'delete'
-    | 'get'
-    | 'head'
-    | 'options'
-    | 'patch'
-    | 'post'
-    | 'put';
+    'delete' | 'get' | 'head' | 'options' | 'patch' | 'post' | 'put';
 
 export function createSessionMiddleware(
     authService: AuthService

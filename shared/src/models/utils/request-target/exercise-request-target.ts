@@ -26,9 +26,11 @@ export type ExerciseRequestTarget =
     (typeof requestTargets)[keyof typeof requestTargets];
 
 type ExerciseRequestTargetDictionary = {
-    [Target in ExerciseRequestTarget as z.infer<
-        Target['configurationSchema']
-    >['type']]: Target;
+    [
+        Target in ExerciseRequestTarget as z.infer<
+            Target['configurationSchema']
+        >['type']
+    ]: Target;
 };
 
 export type ExerciseRequestTargetConfiguration = Immutable<

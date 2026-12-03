@@ -11,9 +11,9 @@ export class BenchmarkStep<
     // TS will error during transpiling with "Type parameter 'Value' has a circular constraint.",  if we use BenchmarkValue<Value> here
     State extends { [Key in Name]?: BenchmarkValue<any> | undefined },
     Name extends string & keyof State = string & keyof State,
-    Value extends NonNullable<State[Name]> extends BenchmarkValue<infer T>
+    Value extends (NonNullable<State[Name]> extends BenchmarkValue<infer T>
         ? T
-        : never = NonNullable<State[Name]> extends BenchmarkValue<infer T>
+        : never) = NonNullable<State[Name]> extends BenchmarkValue<infer T>
         ? T
         : never,
 > extends Step<State, Name, State[Name]> {

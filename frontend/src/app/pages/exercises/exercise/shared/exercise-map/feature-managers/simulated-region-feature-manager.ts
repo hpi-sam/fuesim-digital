@@ -171,10 +171,7 @@ export class SimulatedRegionFeatureManager
                     type: '[SimulatedRegion] Add Element',
                     simulatedRegionId: droppedOnSimulatedRegion.id,
                     elementToBeAddedType: droppedElement.type as
-                        | 'material'
-                        | 'patient'
-                        | 'personnel'
-                        | 'vehicle',
+                        'material' | 'patient' | 'personnel' | 'vehicle',
                     elementToBeAddedId: droppedElement.id,
                 },
                 true

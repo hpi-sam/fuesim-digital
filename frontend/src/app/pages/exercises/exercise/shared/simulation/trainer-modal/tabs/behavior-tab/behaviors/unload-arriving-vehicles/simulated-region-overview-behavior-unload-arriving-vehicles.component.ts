@@ -75,8 +75,7 @@ export class SimulatedRegionOverviewBehaviorUnloadArrivingVehiclesComponent impl
                     .map(
                         (activityId) =>
                             activities[activityId] as
-                                | UnloadVehicleActivityState
-                                | undefined
+                                UnloadVehicleActivityState | undefined
                     )
                     .filter(
                         (activity): activity is UnloadVehicleActivityState =>
@@ -93,13 +92,11 @@ export class SimulatedRegionOverviewBehaviorUnloadArrivingVehiclesComponent impl
                 selectCurrentTime,
                 unloadingSelector,
                 (now, unloads) =>
-                    unloads.map(
-                        (unload): VehicleUnloadStatus => ({
-                            timeLeft: unload.endTime - now,
-                            vehicleName: unload.vehicle.name,
-                            vehicleId: unload.vehicle.id,
-                        })
-                    )
+                    unloads.map((unload): VehicleUnloadStatus => ({
+                        timeLeft: unload.endTime - now,
+                        vehicleName: unload.vehicle.name,
+                        vehicleId: unload.vehicle.id,
+                    }))
             )
         );
     }

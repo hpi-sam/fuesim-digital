@@ -41,8 +41,7 @@ export interface EditingVersionedElementModalData<
 }
 
 export type VersionedElementModalData<T> =
-    | CreatingVersionedElementModalData<T>
-    | EditingVersionedElementModalData<T>;
+    CreatingVersionedElementModalData<T> | EditingVersionedElementModalData<T>;
 
 interface FormOutput {
     dataSubmit: (data: any) => void;

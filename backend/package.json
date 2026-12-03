@@ -74,7 +74,7 @@
         "socket.io-client": "^4.5.4",
         "ts-jest": "^29.4.5",
         "tsx": "^4.19.3",
-        "typescript": "~6.0.3",
+        "typescript": "~7.0.2",
         "typescript-eslint": "^8.65.0"
     },
     "overrides": {

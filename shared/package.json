@@ -60,7 +60,7 @@
         "jest-extended": "^4.0.2",
         "socket.io": "^4.8.3",
         "ts-jest": "^29.4.5",
-        "typescript": "~6.0.3",
+        "typescript": "~7.0.2",
         "typescript-eslint": "^8.65.0"
     },
     "exports": {

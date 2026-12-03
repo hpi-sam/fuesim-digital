@@ -9,8 +9,7 @@ export function trackByPropertyPipeTransform<
     FirstLevelPropertyName extends number | string = keyof Item &
         (number | string),
     Path extends number | string =
-        | FirstLevelPropertyName
-        | `${FirstLevelPropertyName}.${string}`,
+        FirstLevelPropertyName | `${FirstLevelPropertyName}.${string}`,
     P extends Path = Path,
 >(
     propertyNames: P | P[] | '$index' | '$value',

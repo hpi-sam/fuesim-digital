@@ -1903,7 +1903,9 @@ export class CollectionService {
 
                 state = Object.assign(state, {
                     templates: allElementsOfStateVersion.reduce<{
-                        [T in ElementVersionId]: WritableDraft<TemplateVersionContent>;
+                        [
+                            T in ElementVersionId
+                        ]: WritableDraft<TemplateVersionContent>;
                     }>((acc, element) => {
                         acc[element.versionId] = {
                             ...cloneDeepMutable(element.content),

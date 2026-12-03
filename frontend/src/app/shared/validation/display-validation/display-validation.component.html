@@ -28,8 +28,7 @@
             <div>
                 Die Eingabe entspricht nicht dem Muster:
                 <span class="font-monospace">
-                    {{ patternError.requiredPattern }} </span
-                >.
+                    {{ patternError.requiredPattern }} </span>.
             </div>
         }
         @if (errors['email']; as emailError) {
@@ -52,8 +51,7 @@
                 Die Eingabe entspricht nicht
                 <span class="font-monospace">{{
                     exactMatchError.stringToMatch
-                }}</span
-                >.
+                }}</span>.
             </div>
         }
         @if (errors['imageExists']; as imageExistsError) {

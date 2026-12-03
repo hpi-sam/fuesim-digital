@@ -262,8 +262,7 @@ export const generalizeMaterialsPersonnel44: Migration = {
                 [Key in MaterialType | UUID]: MaterialTemplate;
             };
             vehicleTemplates:
-                | VehicleTemplate[]
-                | { [Key in UUID]: VehicleTemplate };
+                VehicleTemplate[] | { [Key in UUID]: VehicleTemplate };
             vehicles: { [key: UUID]: Vehicle };
             materials: { [key: UUID]: Material };
             personnelTemplates: {
@@ -271,8 +270,7 @@ export const generalizeMaterialsPersonnel44: Migration = {
             };
             personnel: { [key: UUID]: Personnel };
             mapImageTemplates:
-                | MapImageTemplate[]
-                | { [Key in UUID]: MapImageTemplate };
+                MapImageTemplate[] | { [Key in UUID]: MapImageTemplate };
             mapImages: { [key: UUID]: MapImage };
         };
 

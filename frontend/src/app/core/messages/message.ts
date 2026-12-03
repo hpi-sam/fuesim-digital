@@ -10,12 +10,7 @@ export interface MessageConfig {
          */
         name: string;
         color:
-            | 'danger'
-            | 'info'
-            | 'primary'
-            | 'secondary'
-            | 'success'
-            | 'warning';
+            'danger' | 'info' | 'primary' | 'secondary' | 'success' | 'warning';
         action: () => void;
     };
     /**

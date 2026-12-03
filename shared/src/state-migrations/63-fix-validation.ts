@@ -70,8 +70,7 @@ interface AlarmMeasurePropertyInstance {
     vehicleParameters: VehicleParameters[];
 }
 type MeasurePropertyInstance =
-    | AlarmMeasurePropertyInstance
-    | { type: 'dummyInstance' };
+    AlarmMeasurePropertyInstance | { type: 'dummyInstance' };
 interface Measure {
     instances: MeasurePropertyInstance[];
 }

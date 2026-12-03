@@ -8,10 +8,7 @@ import {
 import { NgbDropdownModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
 
 export type GenericElementCardIndicator =
-    | 'changed'
-    | 'created'
-    | 'ghost'
-    | 'selected';
+    'changed' | 'created' | 'ghost' | 'selected';
 
 @Component({
     selector: 'app-generic-element-card',

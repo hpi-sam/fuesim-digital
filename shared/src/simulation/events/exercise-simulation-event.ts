@@ -74,7 +74,9 @@ export type ExerciseSimulationEvent = Immutable<
 >;
 
 type ExerciseSimulationEventDictionary = {
-    [EventType in ExerciseSimulationEvent as EventType['type']]: ZodType<EventType>;
+    [
+        EventType in ExerciseSimulationEvent as EventType['type']
+    ]: ZodType<EventType>;
 };
 
 export const simulationEventDictionary: ExerciseSimulationEventDictionary = {

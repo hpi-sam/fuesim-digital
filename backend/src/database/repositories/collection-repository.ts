@@ -1039,7 +1039,9 @@ export class CollectionRepository extends BaseRepository {
                             'isBaseReference'
                         ),
                     } satisfies {
-                        [key in keyof typeof elementCollectionMappingTable.$inferInsert]: any;
+                        [
+                            key in keyof typeof elementCollectionMappingTable.$inferInsert
+                        ]: any;
                     })
                     .from(elementCollectionMappingTable)
                     .where(

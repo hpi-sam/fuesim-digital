@@ -58,8 +58,8 @@ bootstrapApplication(AppComponent, {
             classes: NG_STATUS_CLASSES,
         }),
         // Returns promise to block application loading until AuthService is initialized
-        provideAppInitializer(
-            async (): Promise<void> => inject(AuthService).initialize()
+        provideAppInitializer(async (): Promise<void> =>
+            inject(AuthService).initialize()
         ),
     ],
 })

@@ -48,12 +48,9 @@ export interface EditableValuesRegistryEntry<
 
 const editableValuesRegistry: {
     [model in FuesimElementType]?: {
-        [template in
-            | FuesimElementType
-            | FuesimTemplateType]?: EditableValuesRegistryEntry<
-            model,
-            template
-        >[];
+        [
+            template in FuesimElementType | FuesimTemplateType
+        ]?: EditableValuesRegistryEntry<model, template>[];
     };
 } = {};
 

@@ -81,9 +81,9 @@ export const marketplaceComponentDefinitions: {
     measureTemplate: {
         elementFormComponent: MeasureTemplateFormMarketplaceComponent,
         helpUrl: '2_exercises/3_exercise_elements.html#maßnahmen',
-        elementCard: (content) => ({
-            title: content.name,
-            subtitle: `${content.properties.length} Schritte`,
+        elementCard: (element) => ({
+            title: element.content.name,
+            subtitle: `${element.content.properties.length} Schritte`,
         }),
     },
 };

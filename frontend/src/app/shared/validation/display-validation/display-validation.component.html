@@ -54,17 +54,5 @@
                 }}</span>.
             </div>
         }
-        @if (errors['imageExists']; as imageExistsError) {
-            <div>
-                Kein Bild gefunden
-                @if (imageExistsError.error) {
-                    (<span class="font-monospace">{{
-                        imageExistsError.error
-                    }}</span
-                    >)
-                }
-                .
-            </div>
-        }
     </div>
 }

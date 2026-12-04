@@ -281,7 +281,7 @@ export class Config {
             DFM_S3_REGION: str({ default: 'garage' }),
             DFM_S3_BUCKET: str({ default: 'fuesim-digital' }),
             DFM_S3_ACCESS_KEY_ID: str({ default: 'fuesim-digital-key' }),
-            DFM_S3_SECRET_ACCESS_KEY: str({ default: '' }),
+            DFM_S3_SECRET_ACCESS_KEY: str({ default: undefined }),
             DFM_DEV_NO_WAITING_ROOM: bool({ default: false }),
             DFM_PARALLEL_EXERCISES_ENABLED: bool({ default: true }),
             DFM_BANNER_TYPE: str({ default: undefined }),

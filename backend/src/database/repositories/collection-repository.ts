@@ -12,6 +12,7 @@ import type {
     VersionedElementPartial,
     OrganisationId,
     CollectionOrganisationRelationshipType,
+    TypedTemplateVersion,
 } from 'fuesim-digital-shared';
 import {
     currentStateVersion,
@@ -43,6 +44,7 @@ import {
     organisationTable,
     exerciseTable,
     userTable,
+    organisationMembershipTable,
 } from '../schema.js';
 import { defaultCollectionData } from '../default-data/collection-default-data.js';
 import { DAG } from '../../utils/dag.js';
@@ -1639,5 +1641,45 @@ export class CollectionRepository extends BaseRepository {
                 .returning();
             return result.length;
         });
+    }
+
+    public async getAllAccessibleElementsOfTypeOfUser<
+        T extends TemplateVersionContent['type'],
+    >(userId: string, elementType: T) {
+        // User -belongs to-> Organisation -has-> Collection -has-> Element (-has property-> type)
+        const elementsOfType = await this.databaseConnection
+            .select(getTableColumns(elementTable))
+            .from(organisationMembershipTable)
+            .leftJoin(
+                collectionOrganisationMappingTable,
+                eq(
+                    collectionOrganisationMappingTable.organisationId,
+                    organisationMembershipTable.organisationId
+                )
+            )
+            .leftJoin(
+                elementCollectionMappingTable,
+                eq(
+                    elementCollectionMappingTable.collectionEntityId,
+                    collectionOrganisationMappingTable.collection
+                )
+            )
+            .innerJoin(
+                elementTable,
+                eq(
+                    elementTable.versionId,
+                    elementCollectionMappingTable.elementVersionId
+                )
+            )
+            .where(
+                and(
+                    eq(organisationMembershipTable.userId, userId),
+                    sql`${elementTable.content}->>'type' = ${elementType}`
+                )
+            );
+
+        return elementsOfType as TypedTemplateVersion<
+            TemplateVersionContent & { type: T }
+        >[];
     }
 }

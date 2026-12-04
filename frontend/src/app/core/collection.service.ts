@@ -19,8 +19,10 @@ import {
     CollectionVersionStructureWithMetadata,
     collectionEntityIdSchema,
     collectionVersionIdSchema,
+    UploadedImageUploadInput,
+    UploadedImage,
 } from 'fuesim-digital-shared';
-import { BehaviorSubject, lastValueFrom } from 'rxjs';
+import { BehaviorSubject, lastValueFrom, map } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { Immutable } from 'immer';
@@ -30,7 +32,7 @@ import { httpOrigin, websocketOrigin } from './api-origins';
 import { MessageService } from './messages/message.service';
 import { openConnectionLostModal } from './connection-lost-modal/open-connection-lost-modal';
 import { LoadingModalService } from './loading-modal/loading-modal.service';
-import { PromptModalService } from './prompt-modal/prompt-modal.service';
+import { ApiService } from './api.service.js';
 
 export interface CollectionSubscriptionData {
     collection: CollectionVersion;
@@ -49,7 +51,7 @@ export class CollectionService {
     private readonly messageService = inject(MessageService);
     private readonly ngbModalService = inject(NgbModal);
     private readonly loadingModalService = inject(LoadingModalService);
-    private readonly promptService = inject(PromptModalService);
+    private readonly apiService = inject(ApiService);
 
     private readonly socket: Socket<
         ServerToClientEvents,
@@ -90,6 +92,10 @@ export class CollectionService {
             }
             this.socketErrorHandler(reason);
         });
+    }
+
+    public getUploadedImageUrl(uploadedImage: UploadedImage) {
+        return `${this.apiService.applicationConfig.value()?.s3PublicUrl}/${uploadedImage.url}`;
     }
 
     private socketErrorHandler(error: any) {
@@ -429,6 +435,28 @@ export class CollectionService {
         );
 
         return data.result;
+    }
+
+    public async uploadImage(
+        collectionEntityId: CollectionEntityId,
+        data: UploadedImageUploadInput
+    ) {
+        const result = await lastValueFrom(
+            this.httpClient
+                .post(
+                    `${this.ENDPOINT}/${collectionEntityId}/upload`,
+                    Marketplace.Element.UploadImage.requestSchema.encode({
+                        data,
+                    })
+                )
+                .pipe(
+                    map((v) =>
+                        Marketplace.Element.UploadImage.responseSchema.parse(v)
+                    )
+                )
+        );
+
+        return result.result;
     }
 
     public async getElementVersions(

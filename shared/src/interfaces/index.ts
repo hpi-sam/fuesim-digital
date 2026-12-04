@@ -6,3 +6,4 @@ export * from './organisation.js';
 export * from './collections.js';
 export * from './user-data.js';
 export * from './banner.js';
+export * from './config.js';

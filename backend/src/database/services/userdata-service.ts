@@ -1,9 +1,6 @@
 import { ZipArchive } from 'archiver';
 import type { GetUserDataDumpDataInput } from 'fuesim-digital-shared';
-import {
-    getKeyForUploadedImage,
-    getUserDataDumpDataSchema,
-} from 'fuesim-digital-shared';
+import { getUserDataDumpDataSchema } from 'fuesim-digital-shared';
 import type { ParallelExerciseRepository } from '../repositories/parallel-exercise-repository.js';
 import type { ExerciseRepository } from '../repositories/exercise-repository.js';
 import type { OrganisationRepository } from '../repositories/organisation-repository.js';
@@ -34,14 +31,14 @@ export class UserDataService {
 
         // Get uploaded images and add them to archive
         const uploadedImages =
-            await this.collectionRepository.getAllAccessableElementsOfTypeOfUser(
+            await this.collectionRepository.getAllAccessibleElementsOfTypeOfUser(
                 userId,
                 'uploadedImage'
             );
         for (const uploadedImage of uploadedImages) {
             // eslint-disable-next-line no-await-in-loop
             const buffer = await this.s3Service.getFile(
-                getKeyForUploadedImage(uploadedImage.entityId)
+                uploadedImage.content.url
             );
             if (!buffer) continue;
             archive.append(

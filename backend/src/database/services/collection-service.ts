@@ -1,5 +1,5 @@
-import crypto from 'node:crypto';
 import { promises as fs } from 'node:fs';
+import crypto from 'node:crypto';
 import type {
     CollectionElements,
     CollectionElementsSingle,
@@ -32,21 +32,19 @@ import {
     getCollectionElementDiff,
     getDependencyChecker,
     getElementDependencies,
-    getKeyForUploadedImage,
     isMarketplaceElementContent,
     newExerciseState,
     replaceDependencies,
 } from 'fuesim-digital-shared';
 import { Subject } from 'rxjs';
 import { castDraft, type WritableDraft } from 'immer';
-import { NoSuchKey } from '@aws-sdk/client-s3';
 // eslint-disable-next-line import-x/no-named-as-default
 import sharp from 'sharp';
 import type { CollectionRepository } from '../repositories/collection-repository.js';
 import type { SessionInformation } from '../../auth/auth-service.js';
 import { ImageValidationError, validateImage } from '../../utils/image.js';
 import type { S3Service } from '../../s3/s3-service.js';
-import { ApiError, PermissionDeniedError } from '../../utils/http.js';
+import { ApiError } from '../../utils/http.js';
 import type { ExerciseService } from './exercise-service.js';
 import type { OrganisationService } from './organisation-service.js';
 
@@ -790,6 +788,10 @@ export class CollectionService {
         );
     }
 
+    public getKeyForUploadedImage(): string {
+        return `uploaded-image/${crypto.randomBytes(32).toString('hex')}`;
+    }
+
     public async createUploadedImage(
         collectionEntityId: CollectionEntityId,
         content: UploadedImageUpload
@@ -810,7 +812,7 @@ export class CollectionService {
                     id: content.id,
                     type: 'uploadedImage',
                     name: content.name,
-                    secret: crypto.randomBytes(32).toString('hex'),
+                    url: this.getKeyForUploadedImage(),
                     aspectRatio: metadata.width / metadata.height,
                 } satisfies UploadedImage;
 
@@ -821,8 +823,10 @@ export class CollectionService {
                     })
                 );
 
-                const key = getKeyForUploadedImage(result.entityId);
-                await this.s3Service.uploadFile(key, content.file);
+                await this.s3Service.uploadFile(
+                    actualContent.url,
+                    content.file
+                );
 
                 await tx.collectionRepository.attachElementToCollectionVersion(
                     result.versionId,
@@ -1237,32 +1241,6 @@ export class CollectionService {
         return [true, latestVersionOfContainingCollection];
     }
 
-    public async getUploadedImage(
-        elementVersionId: ElementVersionId,
-        secret: string
-    ) {
-        const elementVersion =
-            await this.collectionRepository.getElementVersionByVersionId(
-                elementVersionId
-            );
-        if (elementVersion?.content.type !== 'uploadedImage') {
-            throw new PermissionDeniedError();
-        }
-        if (elementVersion.content.secret !== secret) {
-            throw new PermissionDeniedError();
-        }
-        try {
-            return (await this.s3Service.getFile(
-                getKeyForUploadedImage(elementVersion.entityId)
-            ))!;
-        } catch (error: unknown) {
-            if (error instanceof NoSuchKey) {
-                throw new PermissionDeniedError();
-            }
-            throw error;
-        }
-    }
-
     public async updateElement(
         entityId: ElementEntityId,
         content: TemplateVersionContent,
@@ -1562,8 +1540,7 @@ export class CollectionService {
     public async handleDeletedUploadedImageElement(
         uploadedImageVersion: TypedTemplateVersion<UploadedImage>
     ) {
-        const key = getKeyForUploadedImage(uploadedImageVersion.entityId);
-        await this.s3Service.deleteFile(key);
+        await this.s3Service.deleteFile(uploadedImageVersion.content.url);
 
         // Get placeholder and scale it to same aspect ratio as the original image
         const buffer = await fs.readFile(
@@ -1581,7 +1558,10 @@ export class CollectionService {
             })
             .toBuffer();
 
-        await this.s3Service.uploadFile(key, newBuffer);
+        await this.s3Service.uploadFile(
+            uploadedImageVersion.content.url,
+            newBuffer
+        );
     }
 
     public async restoreDeletedElementVersion(

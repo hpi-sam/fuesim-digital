@@ -29,12 +29,11 @@ export function openUploadedImagePickerModal(
 })
 class UploadedImagePickerModalComponent {
     private readonly activeModal = inject(NgbActiveModal);
+    protected readonly collectionService = inject(CollectionService);
 
     readonly imageChosen = output<UploadedImage>();
 
     readonly uploadedImages = signal<UploadedImage[]>([]);
-
-    getUploadedImageUrl = CollectionService.getUploadedImageUrl;
 
     public close(): void {
         this.activeModal.close();

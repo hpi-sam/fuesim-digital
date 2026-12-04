@@ -26,7 +26,6 @@ import {
     PatchOrganisationRequestData,
     postOrganisationInviteLinkResponseDataSchema,
     ParallelExerciseKey,
-    getExerciseConfigResponseDataSchema,
     OrganisationMembershipId,
     OrganisationMembershipRole,
     getExerciseTemplateResponseDataSchema,
@@ -34,6 +33,7 @@ import {
     stateExportSchema,
     ExerciseTimeline,
     getBannerDataSchema,
+    getApplicationConfigResponseDataSchema,
 } from 'fuesim-digital-shared';
 import { lastValueFrom, map } from 'rxjs';
 import { freeze } from 'immer';
@@ -51,7 +51,7 @@ export class ApiService {
     private readonly messageService = inject(MessageService);
     private readonly httpClient = inject(HttpClient);
 
-    readonly exerciseConfig = this.getExerciseConfigResource();
+    readonly applicationConfig = this.getApplicationConfigResource();
 
     public async createExercise(data: PostExerciseRequestData) {
         return lastValueFrom(
@@ -137,16 +137,16 @@ export class ApiService {
         ).then(getExerciseTemplatesResponseDataSchema.parse);
     }
 
-    public getExerciseConfigResource() {
+    public getApplicationConfigResource() {
         return httpResource(() => `${httpOrigin}/api/config`, {
-            parse: getExerciseConfigResponseDataSchema.parse,
+            parse: getApplicationConfigResponseDataSchema.parse,
         });
     }
 
-    public async getExerciseConfig() {
+    public async getApplicationConfig() {
         return lastValueFrom(
             this.httpClient.get(`${httpOrigin}/api/config`)
-        ).then(getExerciseConfigResponseDataSchema.parse);
+        ).then(getApplicationConfigResponseDataSchema.parse);
     }
 
     public getParallelExerciseResource(id: ParallelExerciseId) {

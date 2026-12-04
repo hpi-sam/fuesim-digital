@@ -32,7 +32,7 @@ import { httpOrigin, websocketOrigin } from './api-origins';
 import { MessageService } from './messages/message.service';
 import { openConnectionLostModal } from './connection-lost-modal/open-connection-lost-modal';
 import { LoadingModalService } from './loading-modal/loading-modal.service';
-import { PromptModalService } from './prompt-modal/prompt-modal.service';
+import { ApiService } from './api.service.js';
 
 export interface CollectionSubscriptionData {
     collection: CollectionVersion;
@@ -51,7 +51,7 @@ export class CollectionService {
     private readonly messageService = inject(MessageService);
     private readonly ngbModalService = inject(NgbModal);
     private readonly loadingModalService = inject(LoadingModalService);
-    private readonly promptService = inject(PromptModalService);
+    private readonly apiService = inject(ApiService);
 
     private readonly socket: Socket<
         ServerToClientEvents,
@@ -94,11 +94,8 @@ export class CollectionService {
         });
     }
 
-    static getUploadedImageUrl(
-        uploadedImageId: ElementVersionId | UploadedImage['id'],
-        uploadedImage: UploadedImage
-    ) {
-        return `${httpOrigin}/api/collections/image/${uploadedImageId}?secret=${uploadedImage.secret}`;
+    public getUploadedImageUrl(uploadedImage: UploadedImage) {
+        return `${this.apiService.applicationConfig.value()?.s3PublicUrl}/${uploadedImage.url}`;
     }
 
     private socketErrorHandler(error: any) {

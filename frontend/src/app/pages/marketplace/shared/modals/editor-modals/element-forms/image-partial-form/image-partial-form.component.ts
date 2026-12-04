@@ -27,6 +27,7 @@ import { openUploadedImagePickerModal } from '../../../uploaded-image-picker-mod
 })
 export class ImagePartialFormComponent {
     ngbModalService = inject(NgbModal);
+    protected readonly collectionService = inject(CollectionService);
 
     public readonly imageForm =
         input.required<FieldTree<ImageProperties, string>>();
@@ -45,10 +46,7 @@ export class ImagePartialFormComponent {
         this.imageForm()
             .url()
             .value.set(
-                CollectionService.getUploadedImageUrl(
-                    uploadedImage.id,
-                    uploadedImage
-                )
+                this.collectionService.getUploadedImageUrl(uploadedImage)
             );
     }
 

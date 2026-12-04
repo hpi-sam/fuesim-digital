@@ -2,7 +2,7 @@ import type {
     MarketplaceElementContent,
     TypedTemplateVersion,
 } from 'fuesim-digital-shared';
-import { CollectionService } from '../../../core/collection.service';
+import type { CollectionService } from '../../../core/collection.service';
 import { MapImageTemplateFormComponent } from './modals/editor-modals/element-forms/map-image-template-form/map-image-template-form.component';
 import { MaterialTemplateFormComponent } from './modals/editor-modals/element-forms/material-template-form/material-template-form.component';
 import { PersonnelTemplateFormComponent } from './modals/editor-modals/element-forms/personnel-template-form/personnel-template-form.component';
@@ -14,7 +14,10 @@ import { UploadedImageFormComponent } from './modals/editor-modals/element-forms
 interface MarketplaceItemDefintition<C extends MarketplaceElementContent> {
     elementFormComponent: any;
     helpUrl?: string;
-    elementCard: (element: TypedTemplateVersion<C>) => {
+    elementCard: (
+        element: TypedTemplateVersion<C>,
+        collectionService: CollectionService
+    ) => {
         title: string;
         subtitle?: string;
         image?: string;
@@ -45,12 +48,9 @@ export const marketplaceComponentDefinitions: {
     uploadedImage: {
         elementFormComponent: UploadedImageFormComponent,
         helpUrl: '2_exercises/3_exercise_elements.html#bilder', // TODO
-        elementCard: (element) => ({
+        elementCard: (element, collectionService) => ({
             title: element.content.name,
-            image: CollectionService.getUploadedImageUrl(
-                element.versionId,
-                element.content
-            ),
+            image: collectionService.getUploadedImageUrl(element.content),
         }),
     },
     materialTemplate: {

@@ -35,6 +35,7 @@ import { CollectionService } from '../../../core/collection.service.js';
 export class UserGeneratedContentEditorComponent implements OnInit, OnDestroy {
     private readonly store = inject<Store<AppState>>(Store);
     private readonly ngbModalService = inject(NgbModal);
+    protected readonly collectionService = inject(CollectionService);
 
     readonly userGeneratedContent = model.required<UserGeneratedContent>();
 
@@ -86,8 +87,7 @@ export class UserGeneratedContentEditorComponent implements OnInit, OnDestroy {
             (uploadedImage: UploadedImage) => {
                 this.editor.commands
                     .insertImage(
-                        CollectionService.getUploadedImageUrl(
-                            uploadedImage.id,
+                        this.collectionService.getUploadedImageUrl(
                             uploadedImage
                         )
                     )

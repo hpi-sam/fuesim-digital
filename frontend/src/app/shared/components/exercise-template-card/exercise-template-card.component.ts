@@ -52,7 +52,8 @@ export class ExerciseTemplateCardComponent {
         ConfirmationModalService
     );
     private readonly ngbModalService = inject(NgbModal);
-    protected readonly exerciseConfig = this.apiService.exerciseConfig.value;
+    protected readonly applicationConfig =
+        this.apiService.applicationConfig.value;
     readonly exerciseService = inject(ExerciseService);
 
     readonly exerciseTemplate = input<GetExerciseTemplateDetailsResponseData>();

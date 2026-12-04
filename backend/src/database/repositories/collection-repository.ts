@@ -12,6 +12,7 @@ import type {
     VersionedElementPartial,
     OrganisationId,
     CollectionOrganisationRelationshipType,
+    TypedTemplateVersion,
 } from 'fuesim-digital-shared';
 import {
     currentStateVersion,
@@ -1642,10 +1643,9 @@ export class CollectionRepository extends BaseRepository {
         });
     }
 
-    public async getAllAccessableElementsOfTypeOfUser(
-        userId: string,
-        elementType: TemplateVersionContent['type']
-    ) {
+    public async getAllAccessibleElementsOfTypeOfUser<
+        T extends TemplateVersionContent['type'],
+    >(userId: string, elementType: T) {
         // User -belongs to-> Organisation -has-> Collection -has-> Element (-has property-> type)
         const elementsOfType = await this.databaseConnection
             .select(getTableColumns(elementTable))
@@ -1678,6 +1678,8 @@ export class CollectionRepository extends BaseRepository {
                 )
             );
 
-        return elementsOfType;
+        return elementsOfType as TypedTemplateVersion<
+            TemplateVersionContent & { type: T }
+        >[];
     }
 }

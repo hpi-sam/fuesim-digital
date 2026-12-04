@@ -16,6 +16,6 @@ api_bind_addr = "[::]:9092"
 root_domain = ".s3.garage.localhost"
 
 [s3_web]
-bind_addr = "[::]:3902"
-root_domain = ".web.garage.localhost"
+bind_addr = "[::]:9093"
+root_domain = ".localhost"
 index = "index.html"

@@ -61,15 +61,14 @@ export class UploadedImageFormComponent implements BaseVersionedElementSubmodal<
         id: uuid(),
         type: 'uploadedImage',
         name: '',
-        secret: '',
+        url: '',
         aspectRatio: 1,
     });
 
     public readonly uploadedImageUrl = computed(() => {
         const data = this.data();
         if (data.mode !== 'create')
-            return CollectionService.getUploadedImageUrl(
-                data.element.versionId,
+            return this.collectionService.getUploadedImageUrl(
                 data.element.content
             );
         return '';

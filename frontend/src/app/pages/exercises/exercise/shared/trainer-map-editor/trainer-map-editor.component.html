@@ -406,9 +406,9 @@
                                                         >
                                                             <img
                                                                 [src]="
-                                                                    patientCategory
-                                                                        .image
-                                                                        .url
+                                                                    exerciseService.getImageUrl(
+                                                                        patientCategory.image
+                                                                    )
                                                                 "
                                                             />
                                                         </div>
@@ -470,7 +470,11 @@
                                             })
                                         "
                                         dataCy="draggableVehicleDiv"
-                                        [imageUrl]="vehicleTemplate.image.url"
+                                        [imageUrl]="
+                                            exerciseService.getImageUrl(
+                                                vehicleTemplate.image
+                                            )
+                                        "
                                         [title]="vehicleTemplate.vehicleType"
                                     >
                                     </app-map-editor-card>
@@ -548,7 +552,11 @@
                                                 })
                                             "
                                             dataCy="draggableMapImageDiv"
-                                            [imageUrl]="image.url"
+                                            [imageUrl]="
+                                                exerciseService.getImageUrl(
+                                                    image
+                                                )
+                                            "
                                             [title]="template.name"
                                             [enableEditButton]="true"
                                             (elementEdit)="
@@ -592,7 +600,11 @@
                                             })
                                         "
                                         dataCy="draggableMapImageDiv"
-                                        [imageUrl]="mapImageTemplate.image.url"
+                                        [imageUrl]="
+                                            exerciseService.getImageUrl(
+                                                mapImageTemplate.image
+                                            )
+                                        "
                                         [title]="mapImageTemplate.name"
                                     >
                                     </app-map-editor-card>
@@ -650,7 +662,11 @@
                                                     template: category,
                                                 })
                                             "
-                                            [imageUrl]="category.image.url"
+                                            [imageUrl]="
+                                                exerciseService.getImageUrl(
+                                                    category.image
+                                                )
+                                            "
                                             [title]="
                                                 category.patientTemplates[0]!
                                                     .biometricInformation
@@ -672,7 +688,9 @@
                                         "
                                         dataCy="draggableMapImageDiv"
                                         [imageUrl]="
-                                            scoutableMapImageTemplate.image.url
+                                            exerciseService.getImageUrl(
+                                                scoutableMapImageTemplate.image
+                                            )
                                         "
                                         [title]="scoutableMapImageTemplate.name"
                                     >

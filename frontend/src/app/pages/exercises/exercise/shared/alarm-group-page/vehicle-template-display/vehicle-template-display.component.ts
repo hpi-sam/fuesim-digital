@@ -1,5 +1,11 @@
-import { Component, input, ChangeDetectionStrategy } from '@angular/core';
+import {
+    Component,
+    input,
+    ChangeDetectionStrategy,
+    inject,
+} from '@angular/core';
 import type { VehicleTemplate } from 'fuesim-digital-shared';
+import { ExerciseService } from '../../../../../../core/exercise.service.js';
 
 @Component({
     selector: 'app-vehicle-template-display',
@@ -8,5 +14,7 @@ import type { VehicleTemplate } from 'fuesim-digital-shared';
     styleUrls: ['./vehicle-template-display.component.scss'],
 })
 export class VehicleTemplateDisplayComponent {
+    protected readonly exerciseService = inject(ExerciseService);
+
     public readonly vehicleTemplate = input.required<VehicleTemplate>();
 }

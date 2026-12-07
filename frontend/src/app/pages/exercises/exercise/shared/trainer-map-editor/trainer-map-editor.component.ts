@@ -74,6 +74,7 @@ import { CollectionService } from '../../../../../core/collection.service';
 import { openUploadTechnicalChallengeModal } from '../editor-panel/upload-technical-challenge-template-modal/upload-technical-challenge-template-modal.component.js';
 import { openEditTechnicalChallengeTemplateModal } from '../editor-panel/edit-technical-challenge-template-modal/edit-technical-challenge-template-modal.component.js';
 import { MeasureCardComponent } from '../editor-panel/measure-card/measure-card.component';
+import { ExerciseService } from '../../../../../core/exercise.service.js';
 
 const categories = ['green', 'yellow', 'red'] as const;
 const colorCodeOfCategories = {
@@ -128,6 +129,7 @@ export class TrainerMapEditorComponent implements OnInit {
     private readonly ngbModalService = inject(NgbModal);
     private readonly messageService = inject(MessageService);
     private readonly collectionService = inject(CollectionService);
+    protected readonly exerciseService = inject(ExerciseService);
 
     public readonly overwriteTrainerMap = signal<
         'alarmgroups' | 'hospitals' | 'measuretemplates' | null

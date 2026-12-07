@@ -58,10 +58,8 @@ export class MapImagesDetailsComponent implements OnInit {
     public readonly openScoutInfo = input<boolean>(false);
     readonly activeId = signal<string>('properties');
     readonly currentRole = this.store.selectSignal(selectCurrentMainRole);
-    public url?: string;
 
     ngOnInit(): void {
-        this.url = this.mapImage().image.url;
         if (this.openScoutInfo()) {
             this.activeId.set('scout-Info');
         }

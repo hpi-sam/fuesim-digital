@@ -34,8 +34,9 @@
 </div>
 
 <app-image-partial-form
-    [imageForm]="vehicleForm.image"
-    [availableCollectionElements]="this.data().availableCollectionElements"
+    [disabled]="disabled()"
+    [(values)]="vehicleForm.image().value"
+    [availableCollectionElements]="data().availableCollectionElements"
 />
 
 <div class="form-group mb-3">
@@ -115,7 +116,12 @@
                 } @else {
                     <app-map-editor-card
                         [title]="material.name"
-                        [imageUrl]="material.image.url"
+                        [imageUrl]="
+                            collectionService.getImageUrl(
+                                material.image,
+                                data().availableCollectionElements
+                            )
+                        "
                         [enableDeleteButton]="!disabled()"
                         (elementDelete)="removeMaterial($index)"
                     />
@@ -177,7 +183,12 @@
                 } @else {
                     <app-map-editor-card
                         [title]="personnel.name"
-                        [imageUrl]="personnel.image.url"
+                        [imageUrl]="
+                            collectionService.getImageUrl(
+                                personnel.image,
+                                data().availableCollectionElements
+                            )
+                        "
                         [enableDeleteButton]="!disabled()"
                         (elementDelete)="removePersonnel($index)"
                     />

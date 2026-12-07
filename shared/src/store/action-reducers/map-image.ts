@@ -9,6 +9,7 @@ import { mapCoordinatesSchema } from '../../models/utils/position/map-coordinate
 import { cloneDeepMutable } from '../../utils/clone-deep.js';
 import { newMapPositionAt } from '../../models/utils/position/map-position.js';
 import { assertExhaustiveness } from '../../utils/assert-exhaustiveness.js';
+import { urlImagePropertiesSchema } from '../../models/utils/image-properties.js';
 import { getElement } from './utils/get-element.js';
 
 export const addMapImageActionSchema = z.strictObject({
@@ -31,8 +32,9 @@ export type MoveMapImageAction = Immutable<
 export const scaleMapImageActionSchema = z.strictObject({
     type: z.literal('[MapImage] Scale MapImage'),
     mapImageId: mapImageSchema.shape.id,
-    newHeight: mapImageSchema.shape.image.shape.height.optional(),
-    newAspectRatio: mapImageSchema.shape.image.shape.aspectRatio.optional(),
+    newHeight: urlImagePropertiesSchema.shape.height.optional(),
+    /** @deprecated */
+    newAspectRatio: urlImagePropertiesSchema.shape.aspectRatio.optional(),
 });
 export type ScaleMapImageAction = Immutable<
     z.infer<typeof scaleMapImageActionSchema>
@@ -58,10 +60,8 @@ export type SetIsLockedMapImageAction = Immutable<
 export const reconfigureMapImageUrlActionSchema = z.strictObject({
     type: z.literal('[MapImage] Reconfigure Url'),
     mapImageId: mapImageSchema.shape.id,
-    /**
-     * Data URI or URL of new image
-     */
-    newUrl: mapImageSchema.shape.image.shape.url,
+    /** @deprecated */
+    newUrl: urlImagePropertiesSchema.shape.url,
 });
 export type ReconfigureMapImageUrlAction = Immutable<
     z.infer<typeof reconfigureMapImageUrlActionSchema>
@@ -121,7 +121,8 @@ export namespace MapImagesActionReducers {
             if (newHeight) {
                 mapImage.image.height = newHeight;
             }
-            if (newAspectRatio) {
+            if (newAspectRatio && mapImage.image.type === 'urlImage') {
+                // @deprecated: newAspectRatio
                 mapImage.image.aspectRatio = newAspectRatio;
             }
             return draftState;
@@ -146,7 +147,9 @@ export namespace MapImagesActionReducers {
             actionSchema: reconfigureMapImageUrlActionSchema,
             reducer: (draftState, { mapImageId, newUrl }) => {
                 const mapImage = getElement(draftState, 'mapImage', mapImageId);
-                mapImage.image.url = newUrl;
+                if (mapImage.image.type === 'urlImage') {
+                    mapImage.image.url = newUrl;
+                }
                 return draftState;
             },
             rights: 'trainer',

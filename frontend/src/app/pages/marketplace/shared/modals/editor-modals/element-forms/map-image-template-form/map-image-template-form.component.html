@@ -12,8 +12,9 @@
 </div>
 
 <app-image-partial-form
-    [imageForm]="mapImageForm.image"
-    [availableCollectionElements]="this.data().availableCollectionElements"
+    [disabled]="disabled()"
+    [(values)]="mapImageForm.image().value"
+    [availableCollectionElements]="data().availableCollectionElements"
 />
 
 <app-marketplace-form-submit-button-bar

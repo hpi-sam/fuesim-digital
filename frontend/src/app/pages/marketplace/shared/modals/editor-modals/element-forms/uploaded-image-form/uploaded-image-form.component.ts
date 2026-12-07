@@ -109,7 +109,6 @@ export class UploadedImageFormComponent implements BaseVersionedElementSubmodal<
 
         const de = e as DragEvent;
         const files = de.dataTransfer?.files ? [...de.dataTransfer.files] : [];
-        console.log(files);
         if (files.length === 0) {
             return;
         }

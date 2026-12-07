@@ -40,8 +40,9 @@
 </div>
 
 <app-image-partial-form
-    [imageForm]="personnelForm.image"
-    [availableCollectionElements]="this.data().availableCollectionElements"
+    [disabled]="disabled()"
+    [(values)]="personnelForm.image().value"
+    [availableCollectionElements]="data().availableCollectionElements"
 />
 
 <div class="card">

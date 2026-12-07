@@ -369,7 +369,12 @@ export class OlMapManager {
             this.olMap
         );
         const scoutableIndicatorsFeatureManger =
-            new ScoutableIndicatorsFeatureManager(this.store, this.olMap, this);
+            new ScoutableIndicatorsFeatureManager(
+                this.store,
+                this.exerciseService,
+                this.olMap,
+                this
+            );
 
         const drawingFeatureManager = new DrawingFeatureManager(
             this.olMap,

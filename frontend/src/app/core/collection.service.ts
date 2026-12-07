@@ -21,6 +21,10 @@ import {
     collectionVersionIdSchema,
     UploadedImageUploadInput,
     UploadedImage,
+    ImageProperties,
+    TemplateVersion,
+    getImageProperties,
+    UUID,
 } from 'fuesim-digital-shared';
 import { BehaviorSubject, lastValueFrom, map } from 'rxjs';
 import { io, Socket } from 'socket.io-client';
@@ -92,10 +96,6 @@ export class CollectionService {
             }
             this.socketErrorHandler(reason);
         });
-    }
-
-    public getUploadedImageUrl(uploadedImage: UploadedImage) {
-        return `${this.apiService.applicationConfig.value()?.s3PublicUrl}/${uploadedImage.url}`;
     }
 
     private socketErrorHandler(error: any) {
@@ -1195,4 +1195,46 @@ export class CollectionService {
             'collection_version_df5263d7-8cf8-4755-87a2-57367c83d99c'
         ),
     };
+
+    public getUploadedImageUrl(uploadedImage: UploadedImage) {
+        return `${this.apiService.applicationConfig.value()?.s3PublicUrl}/${uploadedImage.url}`;
+    }
+
+    private getUploadedImagesFromCollectionElements(
+        collectionElements: Immutable<TemplateVersion[]>
+    ): { [K in UUID]: UploadedImage } {
+        return Object.fromEntries(
+            collectionElements
+                .filter((element) => element.content.type === 'uploadedImage')
+                .map((element) => [
+                    element.versionId,
+                    element.content as UploadedImage,
+                ])
+        );
+    }
+
+    public getImageUrl(
+        imageProperties: ImageProperties,
+        collectionElements: Immutable<TemplateVersion[]>
+    ): string {
+        if (imageProperties.type === 'urlImage') {
+            return imageProperties.url;
+        }
+        const uploadedImage =
+            this.getUploadedImagesFromCollectionElements(collectionElements)[
+                imageProperties.uploadedImageId
+            ];
+        if (!uploadedImage) return '';
+        return this.getUploadedImageUrl(uploadedImage);
+    }
+
+    public getImageProperties(
+        imageProperties: ImageProperties,
+        collectionElements: Immutable<TemplateVersion[]>
+    ) {
+        return getImageProperties(
+            this.getUploadedImagesFromCollectionElements(collectionElements),
+            imageProperties
+        );
+    }
 }

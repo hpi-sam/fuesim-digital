@@ -6,6 +6,7 @@ import {
     ChangeDetectionStrategy,
 } from '@angular/core';
 import { NgbDropdownModule, NgbTooltip } from '@ng-bootstrap/ng-bootstrap';
+import { ImageProperties } from 'fuesim-digital-shared';
 
 export type GenericElementCardIndicator =
     'changed' | 'created' | 'ghost' | 'selected';
@@ -23,7 +24,8 @@ export type GenericElementCardIndicator =
 export class GenericElementCardComponent {
     public readonly title = input.required<string>();
     public readonly subtitle = input<string>();
-    public readonly image = input<string>();
+    public readonly image = input<ImageProperties>();
+    public readonly imageUrl = input<string>();
 
     public readonly editable = input<boolean>(true);
     public readonly showSecondaryActions = input<boolean>(true);

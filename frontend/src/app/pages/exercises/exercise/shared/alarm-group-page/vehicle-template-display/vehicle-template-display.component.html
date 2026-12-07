@@ -1,4 +1,7 @@
 <div class="preview-image-container pb-0">
-    <img [src]="vehicleTemplate().image.url" />
+    <img
+        [src]="exerciseService.getImageUrl(vehicleTemplate().image)"
+        [alt]="vehicleTemplate().vehicleType"
+    />
 </div>
 {{ vehicleTemplate().vehicleType }}

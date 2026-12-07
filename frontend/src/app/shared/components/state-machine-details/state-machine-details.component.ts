@@ -22,6 +22,7 @@ import {
 } from '../../../state/application/selectors/exercise.selectors.js';
 import type { AppState } from '../../../state/app.state.js';
 import { selectStateSnapshot } from '../../../state/get-state-snapshot.js';
+import { ExerciseService } from '../../../core/exercise.service.js';
 
 @Component({
     selector: 'app-state-machine-details',
@@ -31,6 +32,8 @@ import { selectStateSnapshot } from '../../../state/get-state-snapshot.js';
 })
 export class StateMachineDetailsComponent {
     private readonly store = inject<Store<AppState>>(Store);
+    protected readonly exerciseService = inject(ExerciseService);
+
     readonly stateMachine = input.required<StateMachine>();
 
     readonly currentState: Signal<StateMachineState> = computed(() =>

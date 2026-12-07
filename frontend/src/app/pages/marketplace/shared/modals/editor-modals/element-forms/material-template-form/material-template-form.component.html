@@ -12,8 +12,9 @@
 </div>
 
 <app-image-partial-form
-    [imageForm]="materialForm.image"
-    [availableCollectionElements]="this.data().availableCollectionElements"
+    [disabled]="disabled()"
+    [(values)]="materialForm.image().value"
+    [availableCollectionElements]="data().availableCollectionElements"
 />
 
 <div class="card">

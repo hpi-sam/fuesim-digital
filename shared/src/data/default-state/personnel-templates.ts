@@ -12,6 +12,7 @@ const sanPersonnelTemplate: PersonnelTemplate = cloneDeepImmutable({
     personnelType: 'san',
     name: 'Sanitäter',
     image: {
+        type: 'urlImage',
         url: '/assets/san-personnel.svg',
         height: 80,
         aspectRatio: 1,
@@ -28,6 +29,7 @@ const rettSanPersonnelTemplate: PersonnelTemplate = cloneDeepImmutable({
     personnelType: 'rettSan',
     name: 'Rettungssanitäter',
     image: {
+        type: 'urlImage',
         url: '/assets/rettSan-personnel.svg',
         height: 80,
         aspectRatio: 1,
@@ -44,6 +46,7 @@ const notSanPersonnelTemplate: PersonnelTemplate = cloneDeepImmutable({
     personnelType: 'notSan',
     name: 'Notfallsanitäter',
     image: {
+        type: 'urlImage',
         url: '/assets/notSan-personnel.svg',
         height: 80,
         aspectRatio: 1,
@@ -60,6 +63,7 @@ const notarztPersonnelTemplate: PersonnelTemplate = cloneDeepImmutable({
     personnelType: 'notarzt',
     name: 'Notarzt',
     image: {
+        type: 'urlImage',
         url: '/assets/notarzt-personnel.svg',
         height: 80,
         aspectRatio: 1,
@@ -76,6 +80,7 @@ const gfPersonnelTemplate: PersonnelTemplate = cloneDeepImmutable({
     personnelType: 'gf',
     name: 'Gruppenführer',
     image: {
+        type: 'urlImage',
         url: '/assets/gf-personnel.svg',
         height: 80,
         aspectRatio: 1,

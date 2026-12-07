@@ -1,4 +1,5 @@
 import type {
+    ImageProperties,
     MarketplaceElementContent,
     TypedTemplateVersion,
 } from 'fuesim-digital-shared';
@@ -11,21 +12,18 @@ import { AlarmGroupFormComponent } from './modals/editor-modals/element-forms/al
 import { MeasureTemplateFormMarketplaceComponent } from './modals/editor-modals/element-forms/measure-template-form/measure-template-form.component';
 import { UploadedImageFormComponent } from './modals/editor-modals/element-forms/uploaded-image-form/uploaded-image-form.component.js';
 
-interface MarketplaceItemDefintition<C extends MarketplaceElementContent> {
+interface MarketplaceItemDefinition<C extends MarketplaceElementContent> {
     elementFormComponent: any;
     helpUrl?: string;
-    elementCard: (
-        element: TypedTemplateVersion<C>,
-        collectionService: CollectionService
-    ) => {
+    elementCard: (element: TypedTemplateVersion<C>) => {
         title: string;
         subtitle?: string;
-        image?: string;
+        image?: ImageProperties;
     };
 }
 
 export const marketplaceComponentDefinitions: {
-    [key in MarketplaceElementContent['type']]: MarketplaceItemDefintition<
+    [key in MarketplaceElementContent['type']]: MarketplaceItemDefinition<
         Extract<MarketplaceElementContent, { type: key }>
     >;
 } = {
@@ -42,22 +40,26 @@ export const marketplaceComponentDefinitions: {
         helpUrl: '2_exercises/3_exercise_elements.html#bilder',
         elementCard: (element) => ({
             title: element.content.name,
-            image: element.content.image.url,
+            image: element.content.image,
         }),
     },
     uploadedImage: {
         elementFormComponent: UploadedImageFormComponent,
         helpUrl: '2_exercises/3_exercise_elements.html#bilder', // TODO
-        elementCard: (element, collectionService) => ({
+        elementCard: (element) => ({
             title: element.content.name,
-            image: collectionService.getUploadedImageUrl(element.content),
+            image: {
+                type: 'uploadedImage',
+                uploadedImageId: element.versionId,
+                height: 100,
+            },
         }),
     },
     materialTemplate: {
         elementFormComponent: MaterialTemplateFormComponent,
         elementCard: (element) => ({
             title: element.content.name,
-            image: element.content.image.url,
+            image: element.content.image,
         }),
     },
     personnelTemplate: {
@@ -65,7 +67,7 @@ export const marketplaceComponentDefinitions: {
         elementCard: (element) => ({
             title: element.content.name,
             subtitle: element.content.personnelType,
-            image: element.content.image.url,
+            image: element.content.image,
         }),
     },
     vehicleTemplate: {
@@ -75,7 +77,7 @@ export const marketplaceComponentDefinitions: {
         elementCard: (element) => ({
             title: element.content.vehicleType,
             subtitle: element.content.name,
-            image: element.content.image.url,
+            image: element.content.image,
         }),
     },
     measureTemplate: {
@@ -90,8 +92,8 @@ export const marketplaceComponentDefinitions: {
 
 export function getMarketplaceComponentDefinition<
     C extends MarketplaceElementContent,
->(content: C): MarketplaceItemDefintition<C> {
+>(content: C): MarketplaceItemDefinition<C> {
     return marketplaceComponentDefinitions[
         content.type
-    ] as MarketplaceItemDefintition<C>;
+    ] as MarketplaceItemDefinition<C>;
 }

@@ -15,6 +15,7 @@ const firefightingSinglePersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrMA',
         name: 'Maschinist',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-single-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -32,6 +33,7 @@ const firefightingSquadPersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrTrupp',
         name: 'Trupp',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-squad-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -49,6 +51,7 @@ const firefightingLeaderBluePersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrGF',
         name: 'Gruppenführer',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-leader-blue-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -66,6 +69,7 @@ const firefightingLeaderRedPersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrZF',
         name: 'Zugführer',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-leader-red-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -83,6 +87,7 @@ const firefightingLeaderWhitePersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrEAL',
         name: 'Einsatzabschnittsleiter',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-leader-white-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -100,6 +105,7 @@ const firefightingLeaderYellowPersonnelTemplate: PersonnelTemplate =
         personnelType: 'feuerwehrEL',
         name: 'Einsatzleiter',
         image: {
+            type: 'urlImage',
             url: '/assets/fire-leader-yellow-personnel.svg',
             height: 80,
             aspectRatio: 1,
@@ -131,6 +137,7 @@ const firefightingStandardMaterialTemplate: MaterialTemplate = {
     type: 'materialTemplate',
     name: 'Einsatzmaterial',
     image: {
+        type: 'urlImage',
         url: '/assets/big-material.svg',
         height: 35,
         aspectRatio: 1,
@@ -145,6 +152,7 @@ const firefightingMedicalMaterialTemplate: MaterialTemplate = {
     type: 'materialTemplate',
     name: 'Notfallrucksack',
     image: {
+        type: 'urlImage',
         url: '/assets/material.svg',
         height: 35,
         aspectRatio: 1,
@@ -172,6 +180,7 @@ const hlfVehicleTemplate: VehicleTemplate = {
     vehicleType: 'HLF',
     name: `HLF #`,
     image: {
+        type: 'urlImage',
         url: '/assets/hlf-vehicle.png',
         height: 120,
         aspectRatio: 4533 / 1735,

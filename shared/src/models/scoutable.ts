@@ -66,5 +66,8 @@ export function isPatientBystander(patient: Patient) {
     return patient.patientStatusCode.firstField.colorCode === 'B';
 }
 export function isElementGenericScoutable(element: ScoutableElement) {
-    return element.image.url.endsWith(scoutableImages.unviewed.generic);
+    return (
+        element.image.type === 'urlImage' &&
+        element.image.url.endsWith(scoutableImages.unviewed.generic)
+    );
 }

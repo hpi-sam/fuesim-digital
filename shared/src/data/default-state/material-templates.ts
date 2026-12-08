@@ -10,6 +10,7 @@ const standardMaterialTemplate: MaterialTemplate = {
     type: 'materialTemplate',
     name: 'Standardmaterial',
     image: {
+        type: 'urlImage',
         url: '/assets/material.svg',
         height: 35,
         aspectRatio: 1,
@@ -24,6 +25,7 @@ const bigMaterialTemplate: MaterialTemplate = {
     type: 'materialTemplate',
     name: 'Erweitertes Material',
     image: {
+        type: 'urlImage',
         url: '/assets/big-material.svg',
         height: 35,
         aspectRatio: 1,

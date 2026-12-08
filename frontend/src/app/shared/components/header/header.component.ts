@@ -32,5 +32,6 @@ export class HeaderComponent {
     route = inject(ActivatedRoute);
     readonly auth = inject(AuthService);
     readonly apiService = inject(ApiService);
-    protected readonly exerciseConfig = this.apiService.exerciseConfig.value;
+    protected readonly applicationConfig =
+        this.apiService.applicationConfig.value;
 }

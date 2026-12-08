@@ -1,7 +1,7 @@
 import type {
     ExerciseState,
-    ImageProperties,
     RestrictedZone,
+    UrlImageProperties,
 } from 'fuesim-digital-shared';
 import {
     cloneDeepMutable,
@@ -13,7 +13,7 @@ import {
 import { toUtf8Base64 } from './utils/base64';
 
 export interface RestrictedZoneDragTemplate {
-    image: ImageProperties;
+    image: UrlImageProperties;
     stereotype: RestrictedZone;
     editorName: string;
 }
@@ -88,7 +88,7 @@ const stereotypes: RestrictedZone[] = [
     },
 ];
 
-function coloredImageUrl(color: string, name: string): ImageProperties {
+function coloredImageUrl(color: string, name: string): UrlImageProperties {
     const cleanedName = name.replace(/\s*\?{3}$/u, '');
     const escapedName = cleanedName
         .replace(/&/gu, '&amp;')

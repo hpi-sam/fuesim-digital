@@ -24,7 +24,6 @@ import Fill from 'ol/style/Fill';
 import type { Immutable } from 'immer';
 import { TechnicalChallengePopupComponent } from '../shared/technical-challenge-popup/technical-challenge-popup.component';
 import type { OlMapInteractionsManager } from '../utility/ol-map-interactions-manager';
-import { ImageStyleHelper } from '../utility/style-helper/image-style-helper';
 import type { PopupService } from '../utility/popup.service';
 import { PolygonGeometryHelper } from '../utility/polygon-geometry-helper';
 import type { FeatureManager } from '../utility/feature-manager';
@@ -39,6 +38,7 @@ import {
 import { ChooseTaskPopupComponent } from '../shared/choose-task-popup/choose-task-popup.component.js';
 import { PointRelativePopupHelper } from '../utility/point-relative-popup-helper.js';
 import type { OlMapManager } from '../utility/ol-map-manager.js';
+import { ImageStyleHelper } from '../utility/style-helper/image-style-helper.js';
 import { MoveableFeatureManager } from './moveable-feature-manager';
 import type { PersonnelFeatureManager } from './personnel-feature-manager.js';
 
@@ -74,9 +74,7 @@ export class TechnicalChallengeFeatureManager
         };
     }
 
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature) => this.currentStateOfFeature(feature).image
-    );
+    private readonly imageStyleHelper;
     private readonly popupHelper = new PointRelativePopupHelper(this.olMap);
 
     constructor(
@@ -95,6 +93,10 @@ export class TechnicalChallengeFeatureManager
                     targetPosition: targetPosition[0]![0]!,
                 }),
             new PolygonGeometryHelper()
+        );
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature) => this.currentStateOfFeature(feature).image,
+            exerciseService
         );
         this.layer.setStyle((feature, resolution) => {
             const styles = [

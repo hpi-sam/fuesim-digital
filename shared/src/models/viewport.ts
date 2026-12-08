@@ -3,7 +3,7 @@ import type { Immutable } from 'immer';
 import { uuid, uuidSchema } from '../utils/uuid.js';
 import { positionSchema } from './utils/position/position.js';
 import { type Size, sizeSchema } from './utils/size.js';
-import type { ImageProperties } from './utils/image-properties.js';
+import type { UrlImageProperties } from './utils/image-properties.js';
 import type { MapCoordinates } from './utils/position/map-coordinates.js';
 import { newMapPositionAt } from './utils/position/map-position.js';
 import {
@@ -20,11 +20,12 @@ export const viewportSchema = z.strictObject({
 });
 export type Viewport = Immutable<z.infer<typeof viewportSchema>>;
 
-export const viewportImage: ImageProperties = {
+export const viewportImage = {
+    type: 'urlImage',
     url: 'assets/viewport.svg',
     height: 1800,
     aspectRatio: 1600 / 900,
-};
+} satisfies UrlImageProperties;
 
 // This ratio has been determined by trial and error
 export const defaultViewportSize: Size = {

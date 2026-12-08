@@ -29,11 +29,9 @@ import {
 } from '../../base-versioned-element-submodal';
 import { CaterForFormComponent } from '../cater-for-form/cater-for-form.component';
 import { DisplayModelValidationComponent } from '../../../../../../../shared/validation/display-model-validation/display-model-validation.component';
-import { getImageAspectRatio } from '../../../../../../../shared/functions/get-image-aspect-ratio';
 import { MessageService } from '../../../../../../../core/messages/message.service';
 import { ImagePartialFormComponent } from '../image-partial-form/image-partial-form.component';
 import { MarketplaceFormSubmitButtonBarComponent } from '../../submit-button-bar/submit-button-bar.component';
-import { validateImage } from '../../../../../../../shared/validation/custom-validators.js';
 
 @Component({
     selector: 'app-personnel-template-form',
@@ -65,8 +63,8 @@ export class PersonnelTemplateFormComponent implements BaseVersionedElementSubmo
         personnelType: '',
         abbreviation: '',
         image: {
-            url: '',
-            aspectRatio: 1,
+            type: 'uploadedImage',
+            uploadedImageId: '',
             height: 100,
         },
         canCaterFor: {
@@ -94,7 +92,6 @@ export class PersonnelTemplateFormComponent implements BaseVersionedElementSubmo
             schema,
             stripEntityFromElementSchema(personnelTemplateSchema)
         );
-        validateImage(schema.image);
     });
 
     constructor() {
@@ -107,24 +104,7 @@ export class PersonnelTemplateFormComponent implements BaseVersionedElementSubmo
     }
     public async submitData() {
         const valuesOnSubmit = cloneDeepMutable(this.personnelForm().value());
-        let aspectRatio;
-        try {
-            aspectRatio = await getImageAspectRatio(this.values().image.url);
-        } catch (error) {
-            this.messageService.postError({
-                title: 'Ungültige URL',
-                body: 'Bitte überprüfen Sie die Bildadresse.',
-                error,
-            });
-            return;
-        }
 
-        this.formOutput.dataSubmit({
-            ...valuesOnSubmit,
-            image: {
-                ...valuesOnSubmit.image,
-                aspectRatio,
-            },
-        });
+        this.formOutput.dataSubmit(valuesOnSubmit);
     }
 }

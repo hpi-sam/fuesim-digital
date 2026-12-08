@@ -42,8 +42,6 @@ import {
     TransferTemplate,
 } from '../core/drag-element.service';
 import { TransferLinesService } from '../core/transfer-lines.service';
-import { openCreateImageTemplateModal } from '../editor-panel/create-image-template-modal/open-create-image-template-modal';
-import { openEditImageTemplateModal } from '../editor-panel/edit-image-template-modal/open-edit-image-template-modal';
 import { openPartialImportOverwriteModal } from '../partial-import/open-partial-import-overwrite-modal';
 import { simulatedRegionDragTemplates } from '../editor-panel/templates/simulated-region';
 import { restrictedZoneDragTemplates } from '../editor-panel/templates/restricted-zone';
@@ -76,6 +74,7 @@ import { CollectionService } from '../../../../../core/collection.service';
 import { openUploadTechnicalChallengeModal } from '../editor-panel/upload-technical-challenge-template-modal/upload-technical-challenge-template-modal.component.js';
 import { openEditTechnicalChallengeTemplateModal } from '../editor-panel/edit-technical-challenge-template-modal/edit-technical-challenge-template-modal.component.js';
 import { MeasureCardComponent } from '../editor-panel/measure-card/measure-card.component';
+import { ExerciseService } from '../../../../../core/exercise.service.js';
 
 const categories = ['green', 'yellow', 'red'] as const;
 const colorCodeOfCategories = {
@@ -130,6 +129,7 @@ export class TrainerMapEditorComponent implements OnInit {
     private readonly ngbModalService = inject(NgbModal);
     private readonly messageService = inject(MessageService);
     private readonly collectionService = inject(CollectionService);
+    protected readonly exerciseService = inject(ExerciseService);
 
     public readonly overwriteTrainerMap = signal<
         'alarmgroups' | 'hospitals' | 'measuretemplates' | null
@@ -229,14 +229,6 @@ export class TrainerMapEditorComponent implements OnInit {
     public readonly transferPointTemplate = {
         image: transferPointImage,
     };
-
-    public addImageTemplate() {
-        openCreateImageTemplateModal(this.ngbModalService);
-    }
-
-    public editMapImageTemplate(mapImageTemplateId: UUID) {
-        openEditImageTemplateModal(this.ngbModalService, mapImageTemplateId);
-    }
 
     public addTechnicalChallengeTemplate() {
         openUploadTechnicalChallengeModal(this.ngbModalService);

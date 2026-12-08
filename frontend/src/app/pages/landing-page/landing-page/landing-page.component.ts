@@ -74,7 +74,8 @@ export class LandingPageComponent {
     private readonly ngbModalService = inject(NgbModal);
     private readonly exerciseService = inject(ExerciseService);
 
-    protected readonly exerciseConfig = this.apiService.exerciseConfig.value;
+    protected readonly applicationConfig =
+        this.apiService.applicationConfig.value;
     protected readonly banner = this.apiService.getBanner();
 
     public loginUrl = this.auth.loginUrl;

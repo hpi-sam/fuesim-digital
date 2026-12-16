@@ -138,24 +138,6 @@ export function newTechnicalChallengeState(
     };
 }
 
-export function addTransitionTo(
-    state: StateMachineState,
-    newTransition: Transition,
-    priority?: number
-): StateMachineState {
-    const newTransitions = [...state.outgoingTransitions];
-    newTransitions.splice(
-        priority ?? state.outgoingTransitions.length,
-        0,
-        newTransition
-    );
-
-    return {
-        ...state,
-        outgoingTransitions: newTransitions,
-    };
-}
-
 export function getTaskProgress(
     taskId: Task['id'],
     stateMachine: StateMachine

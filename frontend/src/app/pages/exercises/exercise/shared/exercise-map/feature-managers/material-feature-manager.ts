@@ -31,9 +31,7 @@ export class MaterialFeatureManager extends MoveableFeatureManager<Material> {
             mapInteractionsManager
         );
     }
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature) => (this.getElementFromFeature(feature) as Material).image
-    );
+    private readonly imageStyleHelper;
     private readonly nameStyleHelper = new NameStyleHelper(
         (feature) => {
             const material = this.getElementFromFeature(feature) as Material;
@@ -81,6 +79,11 @@ export class MaterialFeatureManager extends MoveableFeatureManager<Material> {
                     true
                 ),
             new PointGeometryHelper()
+        );
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature) =>
+                (this.getElementFromFeature(feature) as Material).image,
+            exerciseService
         );
         this.layer.setStyle((feature, resolution) => {
             const styles = [

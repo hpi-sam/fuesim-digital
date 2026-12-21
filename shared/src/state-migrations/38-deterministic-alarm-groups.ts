@@ -5,6 +5,7 @@ import { uuid, type UUID } from '../utils/uuid.js';
 import { getElement } from '../store/action-reducers/utils/get-element.js';
 import type { VehicleTemplate } from '../models/vehicle-template.js';
 import { getTemplates } from '../models/template.js';
+import type { UrlImageProperties } from '../models/utils/image-properties.js';
 import type { Migration } from './migration-functions.js';
 
 interface VehicleParameters {
@@ -15,6 +16,8 @@ interface VehicleParameters {
 
 interface ImageProperties {
     url: string;
+    aspectRatio: number;
+    height: number;
 }
 type Position = MapPosition | VehiclePosition;
 
@@ -176,7 +179,12 @@ function createVehicleParameters(
         vehicleType: vehicleTemplate.vehicleType,
         name: vehicleTemplate.name,
         patientCapacity: vehicleTemplate.patientCapacity,
-        image: vehicleTemplate.image,
+        image: {
+            url: (vehicleTemplate.image as UrlImageProperties).url,
+            aspectRatio: (vehicleTemplate.image as UrlImageProperties)
+                .aspectRatio,
+            height: (vehicleTemplate.image as UrlImageProperties).height,
+        },
         patientIds: {},
         personnelIds: arrayToUUIDSet(personnel.map((p) => p.id)),
         position: { type: 'coordinates', coordinates: { x: 0, y: 0 } },
@@ -235,41 +243,69 @@ export const deterministicAlarmGroups38: Migration = {
                 const personnelTemplates = Object.fromEntries(
                     Object.values(
                         getTemplates(intermediaryState, 'personnelTemplate')
-                    ).map((template) => [
-                        template.id,
-                        {
-                            personnelType: template.personnelType,
-                            type: template.type,
-                            canCaterFor: template.canCaterFor,
-                            overrideTreatmentRange:
-                                template.overrideTreatmentRange,
-                            treatmentRange: template.treatmentRange,
-                            image: template.image,
-                        } satisfies PersonnelTemplate,
-                    ])
-                );
-
-                const materialTemplates = Object.fromEntries(
-                    Object.values(
-                        getTemplates(intermediaryState, 'materialTemplate')
-                    ).map((template) => {
-                        const materialType: MaterialType =
-                            template.image.url === '/assets/material.svg'
-                                ? 'standard'
-                                : 'big';
-                        return [
+                    )
+                        .filter(
+                            (template) => template.image.type === 'urlImage'
+                        )
+                        .map((template) => [
                             template.id,
                             {
-                                materialType,
+                                personnelType: template.personnelType,
                                 type: template.type,
                                 canCaterFor: template.canCaterFor,
                                 overrideTreatmentRange:
                                     template.overrideTreatmentRange,
                                 treatmentRange: template.treatmentRange,
-                                image: template.image,
-                            } satisfies MaterialTemplate,
-                        ];
-                    })
+                                image: {
+                                    url: (template.image as UrlImageProperties)
+                                        .url,
+                                    aspectRatio: (
+                                        template.image as UrlImageProperties
+                                    ).aspectRatio,
+                                    height: (
+                                        template.image as UrlImageProperties
+                                    ).height,
+                                },
+                            } satisfies PersonnelTemplate,
+                        ])
+                );
+
+                const materialTemplates = Object.fromEntries(
+                    Object.values(
+                        getTemplates(intermediaryState, 'materialTemplate')
+                    )
+                        .filter(
+                            (template) => template.image.type === 'urlImage'
+                        )
+                        .map((template) => {
+                            const materialType: MaterialType =
+                                template.image.type === 'urlImage' &&
+                                template.image.url === '/assets/material.svg'
+                                    ? 'standard'
+                                    : 'big';
+                            return [
+                                template.id,
+                                {
+                                    materialType,
+                                    type: template.type,
+                                    canCaterFor: template.canCaterFor,
+                                    overrideTreatmentRange:
+                                        template.overrideTreatmentRange,
+                                    treatmentRange: template.treatmentRange,
+                                    image: {
+                                        url: (
+                                            template.image as UrlImageProperties
+                                        ).url,
+                                        aspectRatio: (
+                                            template.image as UrlImageProperties
+                                        ).aspectRatio,
+                                        height: (
+                                            template.image as UrlImageProperties
+                                        ).height,
+                                    },
+                                } satisfies MaterialTemplate,
+                            ];
+                        })
                 );
 
                 // We're trying to restore the original vehicle IDs that were generated with `nextUUID`.

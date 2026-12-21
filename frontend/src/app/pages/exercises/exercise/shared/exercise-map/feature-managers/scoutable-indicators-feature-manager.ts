@@ -12,7 +12,7 @@ import type {
     ScoutableElement,
     TechnicalChallenge,
 } from 'fuesim-digital-shared';
-import { newImageProperties } from 'fuesim-digital-shared';
+import { newUrlImageProperties } from 'fuesim-digital-shared';
 import type { TranslateEvent } from 'ol/interaction/Translate';
 import type { Immutable } from 'immer';
 import { ImageStyleHelper } from '../utility/style-helper/image-style-helper';
@@ -24,6 +24,7 @@ import type { ScoutableIndicator } from '../../../../../../shared/types/scoutabl
 import { selectStateSnapshot } from '../../../../../../state/get-state-snapshot';
 import { scoutableElementTypeSelectorMap } from '../../../../../../state/application/selectors/exercise.selectors';
 import type { OlMapManager } from '../utility/ol-map-manager';
+import type { ExerciseService } from '../../../../../../core/exercise.service.js';
 import type { MoveableFeatureManager } from './moveable-feature-manager';
 import { ElementManager } from './element-manager';
 
@@ -83,25 +84,28 @@ export class ScoutableIndicatorsFeatureManager
                 this.onElementChanged(oldElement, newElement)
         );
     }
-    private readonly imageStyleHelper = new ImageStyleHelper((feature) => {
-        const indicatorElement = this.getElementFromFeature(
-            feature
-        ) as ScoutableIndicator;
-
-        return newImageProperties(
-            indicatorElement.imageUrl,
-            indicatorElement.height,
-            1
-        );
-    });
-    public readonly layer: VectorLayer;
+    private readonly imageStyleHelper: ImageStyleHelper;
+    readonly layer: VectorLayer;
 
     constructor(
         private readonly store: Store<AppState>,
+        exerciseService: ExerciseService,
         private readonly olMap: OlMap,
         private readonly olMapManager: OlMapManager
     ) {
         super();
+
+        this.imageStyleHelper = new ImageStyleHelper((feature) => {
+            const indicatorElement = this.getElementFromFeature(
+                feature
+            ) as ScoutableIndicator;
+
+            return newUrlImageProperties(
+                indicatorElement.imageUrl,
+                indicatorElement.height,
+                1
+            );
+        }, exerciseService);
         this.layer = super.createElementLayer();
 
         this.layer.setStyle((feature, resolution) => {

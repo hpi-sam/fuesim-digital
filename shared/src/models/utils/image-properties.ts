@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import type { Immutable } from 'immer';
 import { validationMessages } from '../../validation-messages.js';
+import { type UUID, uuidSchema } from '../../utils/uuid.js';
+import type { UploadedImage } from '../uploaded-image.js';
 
-export const imagePropertiesSchema = z.strictObject({
+export const urlImagePropertiesSchema = z.strictObject({
+    type: z.literal('urlImage'),
     /**
      * A data URI or URL pointing to a local or remote image.
      *
@@ -15,8 +18,6 @@ export const imagePropertiesSchema = z.strictObject({
     ]),
     /**
      * The height of the image in pixels at the {@link normalZoom}
-     *
-     * If there should be, e.g., children-patients and adult-patients they could share the same image, but with different heights.
      */
     height: z.int().positive(),
     /**
@@ -28,17 +29,53 @@ export const imagePropertiesSchema = z.strictObject({
      */
     aspectRatio: z.number().positive(),
 });
+export type UrlImageProperties = Immutable<
+    z.infer<typeof urlImagePropertiesSchema>
+>;
+
+export const uploadedImagePropertiesSchema = z.strictObject({
+    type: z.literal('uploadedImage'),
+    uploadedImageId: uuidSchema.nonempty(),
+    height: z.int().positive(),
+});
+
+export type UploadedImageProperties = Immutable<
+    z.infer<typeof uploadedImagePropertiesSchema>
+>;
+
+export const imagePropertiesSchema = z.discriminatedUnion('type', [
+    urlImagePropertiesSchema,
+    uploadedImagePropertiesSchema,
+]);
 
 export type ImageProperties = Immutable<z.infer<typeof imagePropertiesSchema>>;
 
-export function newImageProperties(
+export function newUrlImageProperties(
     url: string,
     height: number,
     aspectRatio: number
-): ImageProperties {
+): UrlImageProperties {
     return {
+        type: 'urlImage',
         url,
         height,
         aspectRatio,
+    };
+}
+
+export function getImageProperties(
+    uploadedImages: { [key in UUID]: UploadedImage },
+    imageProperties: ImageProperties
+) {
+    if (imageProperties.type === 'urlImage') {
+        return {
+            height: imageProperties.height,
+            aspectRatio: imageProperties.aspectRatio,
+        };
+    }
+    const uploadedImage = uploadedImages[imageProperties.uploadedImageId]!;
+    return {
+        height: imageProperties.height,
+        aspectRatio: uploadedImage.aspectRatio,
     };
 }

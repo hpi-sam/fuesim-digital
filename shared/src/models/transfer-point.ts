@@ -3,7 +3,7 @@ import type { Immutable } from 'immer';
 import { uuid, uuidSchema } from '../utils/uuid.js';
 import { uuidSetSchema } from '../utils/uuid-set.js';
 import { type Position, positionSchema } from './utils/position/position.js';
-import type { ImageProperties } from './utils/image-properties.js';
+import type { UrlImageProperties } from './utils/image-properties.js';
 import { isInSimulatedRegion } from './utils/position/position-helpers.js';
 
 export const reachableTransferPointsSchema = z.record(
@@ -30,11 +30,12 @@ export const transferPointSchema = z.strictObject({
 });
 export type TransferPoint = Immutable<z.infer<typeof transferPointSchema>>;
 
-export const transferPointImage: ImageProperties = {
+export const transferPointImage = {
+    type: 'urlImage',
     url: 'assets/transfer-point.svg',
     height: 400,
     aspectRatio: 134 / 102,
-};
+} satisfies UrlImageProperties;
 
 export function newTransferPoint(
     position: Position,

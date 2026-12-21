@@ -50,6 +50,7 @@ export type RestrictedZone = Immutable<
 >;
 
 export const restrictedZoneImage = {
+    type: 'urlImage',
     url: 'assets/restricted-zone.svg',
     height: 1800,
     aspectRatio: 1600 / 900,

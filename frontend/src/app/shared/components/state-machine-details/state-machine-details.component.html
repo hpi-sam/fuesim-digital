@@ -11,7 +11,11 @@
                 <div class="col-4">
                     @let image = currentState().image;
                     @if (image) {
-                        <img alt="" [src]="image.url" class="w-100" />
+                        <img
+                            alt=""
+                            [src]="exerciseService.getImageUrl(image)"
+                            class="w-100"
+                        />
                     }
                 </div>
             </div>
@@ -107,7 +111,7 @@
                     <li class="list-group-item">
                         <img
                             alt=""
-                            [src]="personnel.image.url"
+                            [src]="exerciseService.getImageUrl(personnel.image)"
                             style="max-height: 40px"
                         />
                         {{ personnel.typeName }}:

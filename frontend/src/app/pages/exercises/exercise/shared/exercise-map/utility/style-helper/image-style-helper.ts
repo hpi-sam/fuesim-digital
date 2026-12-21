@@ -4,6 +4,7 @@ import type { Feature } from 'ol';
 import Icon from 'ol/style/Icon';
 import Style from 'ol/style/Style';
 import type { Polygon } from 'ol/geom';
+import type { ExerciseService } from '../../../../../../../core/exercise.service.js';
 import { StyleHelper } from './style-helper';
 
 export class ImageStyleHelper extends StyleHelper<Style, Feature> {
@@ -19,6 +20,7 @@ export class ImageStyleHelper extends StyleHelper<Style, Feature> {
             rotation?: number;
             displacement?: MapCoordinates;
         },
+        private readonly exerciseService: ExerciseService,
         private readonly getDisplacement?: (
             feature: Feature
         ) => [number, number]
@@ -31,8 +33,8 @@ export class ImageStyleHelper extends StyleHelper<Style, Feature> {
         const rasterizeVectorImage = zoom > this.rasterizeZoomThreshold;
         return new Style({
             image: new Icon({
-                src: imageProperties.url,
-                // this is a workaround to force openLayers to rasterize an svg image
+                src: this.exerciseService.getImageUrl(imageProperties),
+                // this is a workaround to force openLayers to rasterize a svg image
                 // this gives a massive performance boost
                 // See https://github.com/openlayers/openlayers/issues/11133#issuecomment-638987210
                 color: rasterizeVectorImage ? 'white' : undefined,

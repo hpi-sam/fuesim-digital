@@ -4,11 +4,15 @@ import { maxTreatmentRange } from '../state-helpers/max-treatment-range.js';
 import { uuid, uuidSchema } from '../utils/uuid.js';
 import { versionedElementModelSchema } from '../marketplace/models/versioned-element-model.js';
 import { validationMessages } from '../validation-messages.js';
+import type { ElementVersionId } from '../marketplace/models/versioned-id-schema.js';
+import { cloneDeepMutable } from '../utils/clone-deep.js';
 import { type CanCaterFor, canCaterForSchema } from './utils/cater-for.js';
 import {
     type ImageProperties,
     imagePropertiesSchema,
 } from './utils/image-properties.js';
+import { registerDependency } from './utils/dependency-registry.js';
+import { applyImageReplacement } from './uploaded-image.js';
 
 export const materialTemplateSchema = z.strictObject({
     ...versionedElementModelSchema.shape,
@@ -55,3 +59,19 @@ export function newMaterialTemplate(
         treatmentRange,
     };
 }
+
+registerDependency('material', {
+    detect: (content) =>
+        [
+            ...(content.image.type === 'uploadedImage'
+                ? [content.image.uploadedImageId]
+                : []),
+        ] as ElementVersionId[],
+    replace: (content, replacements) => {
+        const mutableContent = cloneDeepMutable(content);
+
+        applyImageReplacement(mutableContent, replacements);
+
+        return mutableContent;
+    },
+});

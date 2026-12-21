@@ -22,6 +22,7 @@ import { validateExerciseAction } from '../store/validate-exercise-action.js';
 import type { UUID } from '../utils/uuid.js';
 import { getTemplates } from '../models/template.js';
 import { defaultPersonnelTemplatesById } from '../data/default-state/personnel-templates.js';
+import type { UrlImageProperties } from '../models/utils/image-properties.js';
 import { migrations } from './migration-functions.js';
 import type { Migration } from './migration-functions.js';
 
@@ -70,7 +71,8 @@ export function migratePartialExport(
                     {
                         ...template,
                         materialType:
-                            template.image.url === '/assets/material.svg'
+                            (template.image as UrlImageProperties).url ===
+                            '/assets/material.svg'
                                 ? 'standard'
                                 : 'big',
                     },
@@ -126,16 +128,23 @@ export function migratePartialExport(
                 ).find((pt) => pt.personnelType === requiredType)!.id;
             }),
             materialTemplateIds: t.materialTemplateIds.map((id) => {
-                const requiredType = getTemplates(
+                const materialTemplate = getTemplates(
                     migratedStateExport.currentState,
                     'materialTemplate'
-                )[id]!.image.url;
+                )[id]!;
+                const requiredType = (
+                    materialTemplate.image as UrlImageProperties
+                ).url;
                 return Object.values(
                     getTemplates(
                         migratedStateExport.currentState,
                         'materialTemplate'
                     )
-                ).find((mt) => mt.image.url === requiredType)!.id;
+                ).find(
+                    (mt) =>
+                        mt.image.type === 'urlImage' &&
+                        mt.image.url === requiredType
+                )!.id;
             }),
         }));
     }

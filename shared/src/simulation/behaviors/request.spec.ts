@@ -9,7 +9,7 @@ import { newResourcePromise } from '../utils/resource-promise.js';
 import { newVehicle } from '../../models/vehicle.js';
 import type { ParticipantKey } from '../../exercise-keys.js';
 import { newRecurringEventActivityState } from '../activities/recurring-event.js';
-import { newImageProperties } from '../../models/utils/image-properties.js';
+import { newUrlImage } from '../../models/utils/image-properties.js';
 import { newSimulatedRegionPositionIn } from '../../models/utils/position/simulated-region-position.js';
 import { newNoOccupation } from '../../models/utils/occupations/no-occupation.js';
 import { cloneDeepMutable } from '../../utils/clone-deep.js';
@@ -382,7 +382,7 @@ const sendEvent = {
             uuid(),
             {},
             0,
-            newImageProperties('', 0, 0),
+            newUrlImage('', 0, 0),
             newSimulatedRegionPositionIn(simulatedRegion.id),
             newNoOccupation()
         );

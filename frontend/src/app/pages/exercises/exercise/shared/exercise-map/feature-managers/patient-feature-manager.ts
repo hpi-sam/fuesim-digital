@@ -3,7 +3,7 @@ import {
     type UUID,
     type Patient,
     getPatientVisibleStatus,
-    newImageProperties,
+    newUrlImageProperties,
 } from 'fuesim-digital-shared';
 import type { Feature, MapBrowserEvent } from 'ol';
 import type OlMap from 'ol/Map';
@@ -70,15 +70,7 @@ export class PatientFeatureManager extends MoveableFeatureManager<Patient> {
     }
     private readonly popupHelper = new ImagePopupHelper(this.olMap, this.layer);
 
-    private readonly imageStyleHelper = new ImageStyleHelper((feature) => {
-        const patient = this.getElementFromFeature(feature) as Patient;
-        return {
-            ...patient.image,
-            rotation: patient.pretriageInformation.isWalkable
-                ? undefined
-                : (3 * Math.PI) / 2,
-        };
-    });
+    private readonly imageStyleHelper;
 
     private readonly visibleStatusCircleStyleHelper = new CircleStyleHelper(
         (feature) => {
@@ -111,12 +103,7 @@ export class PatientFeatureManager extends MoveableFeatureManager<Patient> {
                 : [-0.25, 0]
     );
 
-    private readonly ticketImageStyleHelper = new ImageStyleHelper(
-        (feature) => ({
-            ...newImageProperties('/assets/ticket.svg', 20, 1),
-        }),
-        (_) => [0, 50]
-    );
+    private readonly ticketImageStyleHelper;
 
     private readonly openPopupCircleStyleHelper = new CircleStyleHelper(
         (_) => ({
@@ -151,6 +138,23 @@ export class PatientFeatureManager extends MoveableFeatureManager<Patient> {
                     true
                 ),
             new PointGeometryHelper()
+        );
+
+        this.imageStyleHelper = new ImageStyleHelper((feature) => {
+            const patient = this.getElementFromFeature(feature) as Patient;
+            return {
+                ...patient.image,
+                rotation: patient.pretriageInformation.isWalkable
+                    ? undefined
+                    : (3 * Math.PI) / 2,
+            };
+        }, exerciseService);
+        this.ticketImageStyleHelper = new ImageStyleHelper(
+            (feature) => ({
+                ...newUrlImageProperties('/assets/ticket.svg', 20, 1),
+            }),
+            exerciseService,
+            (_) => [0, 50]
         );
         this.layer.setStyle((feature, resolution) => {
             const patient = this.getElementFromFeature(

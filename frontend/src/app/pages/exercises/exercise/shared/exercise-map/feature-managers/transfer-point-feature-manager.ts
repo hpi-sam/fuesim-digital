@@ -51,6 +51,10 @@ export class TransferPointFeatureManager extends MoveableFeatureManager<Transfer
             new PointGeometryHelper(),
             600
         );
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature: Feature) => transferPointImage,
+            exerciseService
+        );
         this.layer.setStyle((thisFeature, currentZoom) => [
             this.imageStyleHelper.getStyle(
                 thisFeature as Feature<Point>,
@@ -74,9 +78,7 @@ export class TransferPointFeatureManager extends MoveableFeatureManager<Transfer
         );
     }
 
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature: Feature) => transferPointImage
-    );
+    private readonly imageStyleHelper;
     private readonly nameStyleHelper = new NameStyleHelper(
         (feature: Feature) => ({
             name: (this.getElementFromFeature(feature) as TransferPoint)

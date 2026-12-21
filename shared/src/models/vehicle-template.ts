@@ -8,6 +8,7 @@ import { validationMessages } from '../validation-messages.js';
 import { imagePropertiesSchema } from './utils/image-properties.js';
 import { registerEditableValue } from './utils/editable-values-registry.js';
 import { registerDependency } from './utils/dependency-registry.js';
+import { applyImageReplacement } from './uploaded-image.js';
 
 export const vehicleTemplateSchema = z.strictObject({
     ...versionedElementModelSchema.shape,
@@ -79,14 +80,14 @@ registerEditableValue(
 export type VehicleTemplate = Immutable<z.infer<typeof vehicleTemplateSchema>>;
 
 registerDependency('vehicleTemplate', {
-    detect: (content) => {
-        const personnelTemplateIds = content.personnelTemplateIds;
-        const materialTemplateIds = content.materialTemplateIds;
-        return [
-            ...personnelTemplateIds,
-            ...materialTemplateIds,
-        ] as ElementVersionId[];
-    },
+    detect: (content) =>
+        [
+            ...content.personnelTemplateIds,
+            ...content.materialTemplateIds,
+            ...(content.image.type === 'uploadedImage'
+                ? [content.image.uploadedImageId]
+                : []),
+        ] as ElementVersionId[],
     replace: (content, replacements) => {
         const mutableContent = cloneDeepMutable(content);
 
@@ -102,6 +103,8 @@ registerDependency('vehicleTemplate', {
         mutableContent.materialTemplateIds = mutableContent.materialTemplateIds
             .map(replaceId)
             .filter((f) => f !== null);
+
+        applyImageReplacement(mutableContent, replacements);
 
         return mutableContent;
     },

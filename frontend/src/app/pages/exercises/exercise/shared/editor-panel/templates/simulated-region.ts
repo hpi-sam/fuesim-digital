@@ -1,8 +1,8 @@
 import type {
     ExerciseSimulationBehaviorState,
     ExerciseState,
-    ImageProperties,
     SimulatedRegion,
+    UrlImageProperties,
 } from 'fuesim-digital-shared';
 import {
     newAssignLeaderBehaviorState,
@@ -26,7 +26,7 @@ import { toUtf8Base64 } from './utils/base64';
 
 export interface SimulatedRegionDragTemplate {
     editorName: string;
-    image: ImageProperties;
+    image: UrlImageProperties;
     stereotype: SimulatedRegion;
 }
 
@@ -104,7 +104,7 @@ const stereotypes: SimulatedRegion[] = [
     },
 ];
 
-function coloredImageUrl(borderColor: string): ImageProperties {
+function coloredImageUrl(borderColor: string): UrlImageProperties {
     const content = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
     <svg
        width="161"

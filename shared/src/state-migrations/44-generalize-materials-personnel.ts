@@ -1,6 +1,6 @@
-import { castDraft, type WritableDraft } from 'immer';
 import type { UUID } from '../utils/uuid.js';
 import { getTemplates } from '../models/template.js';
+import type { UrlImageProperties } from '../models/utils/image-properties.js';
 import type { Migration } from './migration-functions.js';
 
 interface ImageProperties {
@@ -104,23 +104,6 @@ const personnelTypeNames: {
 
 const notFoundMapImageTemplateId = '70b80ca1-da8e-4544-8a4f-a40ca042858d';
 
-function getTemplateIds(
-    vehicleTemplates: VehicleTemplate[],
-    mapImageTemplates: MapImageTemplate[]
-) {
-    const vehicleTemplateIds: {
-        [key in string]: UUID;
-    } = Object.fromEntries(
-        vehicleTemplates.map((template) => [template.vehicleType, template.id])
-    );
-    const mapImageTemplateIds: {
-        [key in string]: UUID;
-    } = Object.fromEntries(
-        mapImageTemplates.map((template) => [template.image.url, template.id])
-    );
-    return { vehicleTemplateIds, mapImageTemplateIds };
-}
-
 function migrateVehicleTemplate(vehicleTemplate: VehicleTemplate) {
     vehicleTemplate.materialTemplateIds = vehicleTemplate.materials!.map(
         (materialType) => materialTemplateIds[materialType]
@@ -166,28 +149,21 @@ function migratePersonnel(personnel: Personnel) {
 export const generalizeMaterialsPersonnel44: Migration = {
     action: (intermediaryState, action) => {
         const actionType = (action as { type: string }).type;
-        const mutableIntermediaryState = intermediaryState as WritableDraft<{
-            templates: { [Key in UUID]: MapImageTemplate | VehicleTemplate };
-        }>;
 
-        const { mapImageTemplateIds, vehicleTemplateIds } = getTemplateIds(
+        const vehicleTemplateIds = Object.fromEntries(
             Object.values(
-                castDraft(
-                    getTemplates(
-                        // @ts-expect-error: this does not include Alarmgroups, which ts expects
-                        mutableIntermediaryState,
-                        'vehicleTemplate'
-                    )
-                )
-            ),
-            Object.values(
-                getTemplates(
-                    // @ts-expect-error: this does not include Alarmgroups, which ts expects
-                    mutableIntermediaryState,
-                    'mapImageTemplate'
-                )
-            )
+                getTemplates(intermediaryState, 'vehicleTemplate')
+            ).map((template) => [template.vehicleType, template.id])
         );
+        const mapImageTemplateIds = Object.fromEntries(
+            Object.values(getTemplates(intermediaryState, 'mapImageTemplate'))
+                .filter((template) => template.image.type === 'urlImage')
+                .map((template) => [
+                    (template.image as UrlImageProperties).url,
+                    template.id,
+                ])
+        );
+
         if (actionType === '[Vehicle] Add vehicle') {
             const typedAction = action as {
                 vehicleParameters: VehicleParameters;
@@ -274,9 +250,19 @@ export const generalizeMaterialsPersonnel44: Migration = {
             mapImages: { [key: UUID]: MapImage };
         };
 
-        const { mapImageTemplateIds, vehicleTemplateIds } = getTemplateIds(
-            typedState.vehicleTemplates as VehicleTemplate[],
-            typedState.mapImageTemplates as MapImageTemplate[]
+        const vehicleTemplateIds: {
+            [key in string]: UUID;
+        } = Object.fromEntries(
+            (typedState.vehicleTemplates as VehicleTemplate[]).map(
+                (template) => [template.vehicleType, template.id]
+            )
+        );
+        const mapImageTemplateIds: {
+            [key in string]: UUID;
+        } = Object.fromEntries(
+            (typedState.mapImageTemplates as MapImageTemplate[]).map(
+                (template) => [template.image.url, template.id]
+            )
         );
 
         Object.values(typedState.materialTemplates).forEach((template) => {

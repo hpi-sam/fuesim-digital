@@ -18,6 +18,7 @@ import { createParallelExerciseRouter } from './routers/parallel-exercise-router
 import { createOrganisationRouter } from './routers/organisation-router.js';
 import { createCollectionsRouter } from './routers/collections-router.js';
 import { createUserdataRouter } from './routers/userdata-router.js';
+import { createConfigRouter } from './routers/config-router.js';
 
 declare global {
     namespace Express {
@@ -47,6 +48,7 @@ export class ApiHttpServer {
         app.use(express.json({ limit: `${Config.uploadLimit}b` }));
 
         app.use('/api', healthRouter);
+        app.use('/api/config', createConfigRouter());
 
         app.use('/api', createExerciseRouter(services.exerciseService));
 

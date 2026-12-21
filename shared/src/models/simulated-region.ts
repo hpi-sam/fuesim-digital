@@ -4,7 +4,7 @@ import { getIdMapSchema, uuid, uuidSchema } from '../utils/uuid.js';
 import { exerciseSimulationEventSchema } from '../simulation/events/exercise-simulation-event.js';
 import { exerciseSimulationBehaviorStateSchema } from '../simulation/behaviors/exercise-simulation-behavior.js';
 import { exerciseSimulationActivityStateSchema } from '../simulation/activities/exercise-simulation-activity.js';
-import type { ImageProperties } from './utils/image-properties.js';
+import type { UrlImageProperties } from './utils/image-properties.js';
 import { positionSchema } from './utils/position/position.js';
 import { type Size, sizeSchema } from './utils/size.js';
 import type { MapCoordinates } from './utils/position/map-coordinates.js';
@@ -47,8 +47,9 @@ export function newSimulatedRegion(
     };
 }
 
-export const simulatedRegionImage: ImageProperties = {
+export const simulatedRegionImage = {
+    type: 'urlImage',
     url: 'assets/simulated-region.svg',
     height: 1800,
     aspectRatio: 1600 / 900,
-};
+} satisfies UrlImageProperties;

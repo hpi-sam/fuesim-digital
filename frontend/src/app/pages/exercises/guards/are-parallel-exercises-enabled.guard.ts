@@ -15,7 +15,7 @@ export class AreParallelExercisesEnabledGuard {
         route: ActivatedRouteSnapshot,
         state: RouterStateSnapshot
     ) {
-        return (await this.apiService.getExerciseConfig())
+        return (await this.apiService.getApplicationConfig())
             .parallelExercisesEnabled;
     }
 }

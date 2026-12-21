@@ -14,11 +14,13 @@ import type {
     GetExerciseTemplateResponseData,
     VersionedCollectionPartial,
     ParticipantKey,
+    ImageProperties,
 } from 'fuesim-digital-shared';
 import {
     collectionElementStructureToFlatTemplateArray,
     gatherAllCollectionElements,
     getAllCollectionElements,
+    getImageProperties,
     joinExerciseResponseDataSchema,
     socketIoTransports,
     validateExerciseExport,
@@ -52,6 +54,7 @@ import {
     selectActiveClients,
     selectExerciseState,
     selectSelectedCollections,
+    selectUploadedImages,
 } from '../state/application/selectors/exercise.selectors';
 import {
     selectCurrentMainRole,
@@ -518,5 +521,25 @@ export class ExerciseService {
             'participantKey'
         ] as ParticipantKey;
         saveBlob(blob, `exercise-state-${participantKey}.json`);
+    }
+
+    public getImageUrl(imageProperties: ImageProperties) {
+        if (imageProperties.type === 'urlImage') {
+            return imageProperties.url;
+        }
+        const uploadedImage = selectStateSnapshot(
+            selectUploadedImages,
+            this.store
+        )[imageProperties.uploadedImageId];
+        if (!uploadedImage) return '';
+        return this.collectionService.getUploadedImageUrl(uploadedImage);
+    }
+
+    public getImageProperties(imageProperties: ImageProperties) {
+        const uploadedImages = selectStateSnapshot(
+            selectUploadedImages,
+            this.store
+        );
+        return getImageProperties(uploadedImages, imageProperties);
     }
 }

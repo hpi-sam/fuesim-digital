@@ -59,12 +59,25 @@ export class ElementCardComponent {
 
     public readonly genericElementCardComponent = GenericElementCardComponent;
 
+    public readonly availableCollectionElements = computed(() => {
+        const collectionElements = this.collectionElements();
+        if (!collectionElements) return [];
+        return gatherAllCollectionElements(collectionElements);
+    });
+
     public readonly genericElementCardInput = computed(() => {
         const definition = getMarketplaceComponentDefinition(
             this.element().content
         );
+        const elementCard = definition.elementCard(this.element());
         return {
-            ...definition.elementCard(this.element().content),
+            ...elementCard,
+            imageUrl: elementCard.image
+                ? this.collectionService.getImageUrl(
+                      elementCard.image,
+                      this.availableCollectionElements()
+                  )
+                : '',
             editable: this.mode() === 'edit',
             showIndicator: this.effectiveIndicator(),
             small: this.small(),
@@ -118,9 +131,7 @@ export class ElementCardComponent {
                 },
                 collection,
                 element: this.element(),
-                availableCollectionElements: gatherAllCollectionElements(
-                    this.collectionElements()!
-                ),
+                availableCollectionElements: this.availableCollectionElements(),
                 hideVersionHistory: this.hideVersionHistory(),
             } satisfies EditingVersionedElementModalData<MarketplaceElementContent>,
             {

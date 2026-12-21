@@ -4,42 +4,49 @@ import { defaultMaterialTemplates } from './material-templates.js';
 import { defaultPersonnelTemplates } from './personnel-templates.js';
 
 const rtwImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/rtw-vehicle.png',
     height: 100,
     aspectRatio: 3693 / 1670,
 };
 
 const nawImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/naw-vehicle.png',
     height: 100,
     aspectRatio: 3693 / 1670,
 };
 
 const ktwImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/ktw-vehicle.png',
     height: 100,
     aspectRatio: 5046 / 2465,
 };
 
 const gwSanImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/gwSan-vehicle.png',
     height: 120,
     aspectRatio: 5000 / 2474,
 };
 
 const nefImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/nef-vehicle.png',
     height: 70,
     aspectRatio: 4455 / 1847,
 };
 
 const rthImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/rth-vehicle.svg',
     height: 300,
     aspectRatio: 310 / 130,
 };
 
 const carryingUnitImage: ImageProperties = {
+    type: 'urlImage',
     url: '/assets/carrying-unit.svg',
     height: 210,
     aspectRatio: 1,

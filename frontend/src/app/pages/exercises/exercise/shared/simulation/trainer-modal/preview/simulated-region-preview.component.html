@@ -20,7 +20,9 @@
                     @for (patient of patients; track patient.id) {
                         <app-simulated-region-preview-card
                             dataCy="patientWithVisibleStatusDiv"
-                            [imageUrl]="patient.image.url"
+                            [imageUrl]="
+                                exerciseService.getImageUrl(patient.image)
+                            "
                             [darkBackground]="selected()?.id === patient.id"
                             [title]="patient.identifier"
                             [patient]="patient"
@@ -43,7 +45,9 @@
                     @for (personnel of personnel; track personnel.id) {
                         <app-simulated-region-preview-card
                             dataCy="personnelDiv"
-                            [imageUrl]="personnel.image.url"
+                            [imageUrl]="
+                                exerciseService.getImageUrl(personnel.image)
+                            "
                             [darkBackground]="selected()?.id === personnel.id"
                             [title]="personnel.vehicleName"
                             (elementMousedown)="selectElement(personnel)"
@@ -64,7 +68,9 @@
                     @for (material of material; track material.id) {
                         <app-simulated-region-preview-card
                             dataCy="personnelDiv"
-                            [imageUrl]="material.image.url"
+                            [imageUrl]="
+                                exerciseService.getImageUrl(material.image)
+                            "
                             [darkBackground]="selected()?.id === material.id"
                             [title]="material.vehicleName"
                             (elementMousedown)="selectElement(material)"
@@ -92,7 +98,9 @@
                         ) {
                             <app-simulated-region-preview-card
                                 dataCy="vehicleDiv"
-                                [imageUrl]="vehicle.image.url"
+                                [imageUrl]="
+                                    exerciseService.getImageUrl(vehicle.image)
+                                "
                                 [darkBackground]="selected()?.id === vehicle.id"
                                 [title]="vehicle.name"
                                 (elementMousedown)="selectElement(vehicle)"

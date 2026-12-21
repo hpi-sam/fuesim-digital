@@ -39,7 +39,11 @@
     </div>
 </div>
 
-<app-image-partial-form [imageForm]="personnelForm.image" />
+<app-image-partial-form
+    [disabled]="disabled()"
+    [(values)]="personnelForm.image().value"
+    [availableCollectionElements]="data().availableCollectionElements"
+/>
 
 <div class="card">
     <div class="card-body">

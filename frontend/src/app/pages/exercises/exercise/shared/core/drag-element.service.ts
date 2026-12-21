@@ -105,7 +105,12 @@ export class DragElementService {
         }
 
         // Create the drag image
-        const imageProperties = transferTemplate.template.image;
+        const imageProperties = this.exerciseService.getImageProperties(
+            transferTemplate.template.image
+        );
+        const imageUrl = this.exerciseService.getImageUrl(
+            transferTemplate.template.image
+        );
         const zoom = this.olMap!.getView().getZoom()!;
         const zoomFactor = // One higher zoom level means to double the height of the image
             Math.pow(2, zoom - normalZoom) *
@@ -113,7 +118,7 @@ export class DragElementService {
             // Changing the scale of the image in OpenLayers does have an influence on the number here. So maybe something to do with a cache.
             2.3;
         this.dragElement = document.createElement('img');
-        this.dragElement.src = imageProperties.url;
+        this.dragElement.src = imageUrl;
         this.dragElement.style.position = 'absolute';
         this.imageDimensions = {
             width:

@@ -1,4 +1,11 @@
-import { Component, effect, input, linkedSignal, output } from '@angular/core';
+import {
+    Component,
+    effect,
+    inject,
+    input,
+    linkedSignal,
+    output,
+} from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { FormsModule } from '@angular/forms';
 import type {
@@ -26,7 +33,7 @@ import {
     TimeInputComponent,
     TimeUnit,
 } from '../../../../../../shared/components/time-input/time-input.component.js';
-
+import { ExerciseService } from '../../../../../../core/exercise.service.js';
 export type TaskNameMap = Map<UUID, TaskType>;
 
 @Component({
@@ -47,6 +54,8 @@ export type TaskNameMap = Map<UUID, TaskType>;
     templateUrl: './edit-state-machine-form.component.html',
 })
 export class EditStateMachineFormComponent {
+    protected readonly exerciseService = inject(ExerciseService);
+
     readonly initialStateMachine = input.required<StateMachineDefinition>();
     readonly stateMachineModel = linkedSignal({
         source: this.initialStateMachine,

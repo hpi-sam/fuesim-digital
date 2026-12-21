@@ -43,6 +43,7 @@ import { SimulatedRegionOverviewPatientInteractionBarComponent } from '../tabs/p
 import { PersonnelDetailsComponent } from '../../../../../../../shared/components/personnel-details/personnel-details.component';
 import { MaterialDetailsComponent } from '../../../../../../../shared/components/material-details/material-details.component';
 import { SimulatedRegionOverviewVehicleDetailsComponent } from '../tabs/vehicles-tab/details/simulated-region-overview-vehicle-details.component';
+import { ExerciseService } from '../../../../../../../core/exercise.service.js';
 
 @Component({
     selector: 'app-simulated-region-preview',
@@ -63,6 +64,7 @@ import { SimulatedRegionOverviewVehicleDetailsComponent } from '../tabs/vehicles
 export class SimulatedRegionPreviewComponent implements OnInit, OnDestroy {
     private readonly store = inject<Store<AppState>>(Store);
     private readonly activeModal = inject(NgbActiveModal);
+    protected readonly exerciseService = inject(ExerciseService);
 
     simulatedRegionId: UUID = '';
     readonly selected = signal<Material | Patient | Personnel | Vehicle | null>(

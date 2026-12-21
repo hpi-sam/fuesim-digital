@@ -37,9 +37,7 @@ export class PersonnelFeatureManager extends MoveableFeatureManager<Personnel> {
 
         this.trackWorkingPersonnel(destroy$);
     }
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature) => (this.getElementFromFeature(feature) as Personnel).image
-    );
+    private readonly imageStyleHelper;
     private readonly nameStyleHelper = new NameStyleHelper(
         (feature) => {
             const personnel = this.getElementFromFeature(feature) as Personnel;
@@ -100,6 +98,11 @@ export class PersonnelFeatureManager extends MoveableFeatureManager<Personnel> {
             new PointGeometryHelper()
         );
 
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature) =>
+                (this.getElementFromFeature(feature) as Personnel).image,
+            exerciseService
+        );
         this.layer.setStyle((feature, resolution) => {
             const personnel = this.getElementFromFeature(
                 feature as Feature

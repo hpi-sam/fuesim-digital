@@ -95,7 +95,9 @@ function migrateVehicle(vehicle: Vehicle) {
     }
 }
 
-function migrateVehicleTemplate(vehicleTemplate: VehicleTemplate) {
+function migrateVehicleTemplate(
+    vehicleTemplate: Omit<VehicleTemplate, 'type'>
+) {
     if (vehicleTemplate.vehicleType.trim() === '') {
         vehicleTemplate.vehicleType = '-';
     }
@@ -265,6 +267,11 @@ type Action =
           mapImage: MapImage;
       }
     | {
+          type: '[MapImage] Scale MapImage';
+          newHeight?: number | null;
+          newAspectRatio?: number | null;
+      }
+    | {
           type: '[MapImageTemplate] Add mapImageTemplate';
           mapImageTemplate: MapImageTemplate;
       }
@@ -284,6 +291,18 @@ type Action =
     | {
           type: '[Vehicle] Rename vehicle';
           name: string;
+      }
+    | {
+          type: '[VehicleTemplate] Add vehicleTemplate';
+          vehicleTemplate: VehicleTemplate;
+      }
+    | {
+          type: '[VehicleTemplate] Edit vehicleTemplate';
+          vehicleType: string;
+          name: string;
+          patientCapacity: number;
+          image: ImageProperties;
+          patientLoadMinutes: number;
       };
 
 function migrateTemplates(templates: Template[]) {
@@ -366,6 +385,12 @@ export const fixValidation63: Migration = {
             case '[Vehicle] Add vehicle':
                 migrateVehicleParamaters(typedAction.vehicleParameters);
                 break;
+            case '[VehicleTemplate] Add vehicleTemplate':
+                migrateVehicleTemplate(typedAction.vehicleTemplate);
+                break;
+            case '[VehicleTemplate] Edit vehicleTemplate':
+                migrateVehicleTemplate(typedAction);
+                break;
             case '[Emergency Operation Center] Send Alarm Group':
                 typedAction.sortedVehicleParameters.forEach(
                     migrateVehicleParamaters
@@ -373,6 +398,10 @@ export const fixValidation63: Migration = {
                 break;
             case '[MapImage] Add MapImage':
                 migrateMapImage(typedAction.mapImage);
+                break;
+            case '[MapImage] Scale MapImage':
+                typedAction.newAspectRatio ??= undefined;
+                typedAction.newHeight ??= undefined;
                 break;
             case '[MapImageTemplate] Add mapImageTemplate':
                 migrateMapImageTemplate(typedAction.mapImageTemplate);

@@ -1,97 +1,109 @@
 import { castDraft, type Immutable, type WritableDraft } from 'immer';
 import { z } from 'zod';
-import {
-    type MapImageTemplate,
-    mapImageTemplateSchema,
-} from '../../models/map-image-template.js';
 import type { ActionReducer } from '../action-reducer.js';
 import { getTemplates } from '../../models/template.js';
 import { ReducerError } from '../reducer-error.js';
 import { cloneDeepMutable } from '../../utils/clone-deep.js';
 import type { ExerciseState } from '../../state.js';
-import type { UUID } from '../../utils/uuid.js';
+import { type UUID, uuidSchema } from '../../utils/uuid.js';
 import type { ParticipantKey } from '../../exercise-keys.js';
-import {
-    type VehicleTemplate,
-    vehicleTemplateSchema,
-} from '../../models/vehicle-template.js';
+import { validationMessages } from '../../validation-messages.js';
+import type { VehicleTemplate } from '../../models/vehicle-template.js';
+import type { MapImageTemplate } from '../../models/map-image-template.js';
 
-/** @deprecated */
-export const setParticipantIdActionSchema = z.strictObject({
+const legacyImagePropertiesSchema = z.strictObject({
+    url: z.union([
+        z.url(validationMessages.noUrl),
+        z.string().regex(/^(\/?[a-z0-k9A-Z-.]+)+$/u, validationMessages.noUrl),
+    ]),
+    height: z.int().positive(),
+    aspectRatio: z.number().positive(),
+});
+
+const setParticipantIdActionSchema = z.strictObject({
     type: z.literal('[Exercise] Set Participant Id'),
     participantId: z.string(),
 });
-/** @deprecated */
-export type SetParticipantIdAction = Immutable<
+type SetParticipantIdAction = Immutable<
     z.infer<typeof setParticipantIdActionSchema>
 >;
 
-/** @deprecated */
+const legacyVehicleTemplateSchema = z.strictObject({
+    id: uuidSchema,
+    type: z.literal('vehicleTemplate'),
+    vehicleType: z.string().trim().nonempty(validationMessages.required),
+    name: z.string().trim().nonempty(validationMessages.required),
+    image: legacyImagePropertiesSchema,
+    patientCapacity: z.int().nonnegative(validationMessages.notNonNegative),
+    patientLoadMinutes: z
+        .number()
+        .nonnegative(validationMessages.notNonNegative),
+    personnelTemplateIds: z.array(uuidSchema),
+    materialTemplateIds: z.array(uuidSchema),
+});
 const addVehicleTemplateActionSchema = z.strictObject({
     type: z.literal('[VehicleTemplate] Add vehicleTemplate'),
-    vehicleTemplate: vehicleTemplateSchema,
+    vehicleTemplate: legacyVehicleTemplateSchema,
 });
-/** @deprecated */
-export type AddVehicleTemplateAction = Immutable<
+type AddVehicleTemplateAction = Immutable<
     z.infer<typeof addVehicleTemplateActionSchema>
 >;
 
-/** @deprecated */
 const editVehicleTemplateActionSchema = z.strictObject({
     type: z.literal('[VehicleTemplate] Edit vehicleTemplate'),
-    id: vehicleTemplateSchema.shape.id,
-    name: vehicleTemplateSchema.shape.name,
-    vehicleType: vehicleTemplateSchema.shape.vehicleType,
-    patientCapacity: vehicleTemplateSchema.shape.patientCapacity,
-    patientLoadMinutes: vehicleTemplateSchema.shape.patientLoadMinutes,
-    image: vehicleTemplateSchema.shape.image,
-    materialTemplateIds: vehicleTemplateSchema.shape.materialTemplateIds,
-    personnelTemplateIds: vehicleTemplateSchema.shape.personnelTemplateIds,
+    id: legacyVehicleTemplateSchema.shape.id,
+    name: legacyVehicleTemplateSchema.shape.name,
+    vehicleType: legacyVehicleTemplateSchema.shape.vehicleType,
+    patientCapacity: legacyVehicleTemplateSchema.shape.patientCapacity,
+    patientLoadMinutes: legacyVehicleTemplateSchema.shape.patientLoadMinutes,
+    image: legacyVehicleTemplateSchema.shape.image,
+    materialTemplateIds: legacyVehicleTemplateSchema.shape.materialTemplateIds,
+    personnelTemplateIds:
+        legacyVehicleTemplateSchema.shape.personnelTemplateIds,
 });
 /** @deprecated */
-export type EditVehicleTemplateAction = Immutable<
+type EditVehicleTemplateAction = Immutable<
     z.infer<typeof editVehicleTemplateActionSchema>
 >;
 
-/** @deprecated */
 const deleteVehicleTemplateActionSchema = z.strictObject({
     type: z.literal('[VehicleTemplate] Delete vehicleTemplate'),
-    id: vehicleTemplateSchema.shape.id,
+    id: legacyVehicleTemplateSchema.shape.id,
 });
-/** @deprecated */
-export type DeleteVehicleTemplateAction = Immutable<
+type DeleteVehicleTemplateAction = Immutable<
     z.infer<typeof deleteVehicleTemplateActionSchema>
 >;
 
-/** @deprecated */
-export const addMapImageTemplateActionSchema = z.strictObject({
-    type: z.literal('[MapImageTemplate] Add mapImageTemplate'),
-    mapImageTemplate: mapImageTemplateSchema,
+const legacyMapImageTemplateSchema = z.strictObject({
+    id: uuidSchema,
+    type: z.literal('mapImageTemplate'),
+    name: z.string().trim().nonempty(validationMessages.required),
+    image: legacyImagePropertiesSchema,
 });
-/** @deprecated */
-export type AddMapImageTemplateAction = Immutable<
+
+const addMapImageTemplateActionSchema = z.strictObject({
+    type: z.literal('[MapImageTemplate] Add mapImageTemplate'),
+    mapImageTemplate: legacyMapImageTemplateSchema,
+});
+type AddMapImageTemplateAction = Immutable<
     z.infer<typeof addMapImageTemplateActionSchema>
 >;
 
-/** @deprecated */
-export const editMapImageTemplateActionSchema = z.strictObject({
+const editMapImageTemplateActionSchema = z.strictObject({
     type: z.literal('[MapImageTemplate] Edit mapImageTemplate'),
-    id: mapImageTemplateSchema.shape.id,
-    name: mapImageTemplateSchema.shape.name,
-    image: mapImageTemplateSchema.shape.image,
+    id: legacyMapImageTemplateSchema.shape.id,
+    name: legacyMapImageTemplateSchema.shape.name,
+    image: legacyMapImageTemplateSchema.shape.image,
 });
-/** @deprecated */
-export type EditMapImageTemplateAction = Immutable<
+type EditMapImageTemplateAction = Immutable<
     z.infer<typeof editMapImageTemplateActionSchema>
 >;
 
-/** @deprecated */
-export const deleteMapImageTemplateActionSchema = z.strictObject({
+const deleteMapImageTemplateActionSchema = z.strictObject({
     type: z.literal('[MapImageTemplate] Delete mapImageTemplate'),
-    id: mapImageTemplateSchema.shape.id,
+    id: legacyMapImageTemplateSchema.shape.id,
 });
-/** @deprecated */
-export type DeleteMapImageTemplateAction = Immutable<
+type DeleteMapImageTemplateAction = Immutable<
     z.infer<typeof deleteMapImageTemplateActionSchema>
 >;
 
@@ -118,7 +130,7 @@ function getMapImageTemplate(
 }
 
 /**
- * @deprecated Those are deprecated action reducers and are only kept for backwards-compatibilty of action histories.
+ * @deprecated Those are deprecated action reducers and are only kept for backwards-compatibility of action histories.
  */
 export namespace DeprecatedActionReducers {
     export const setParticipantId: ActionReducer<SetParticipantIdAction> = {
@@ -180,9 +192,6 @@ export namespace DeprecatedActionReducers {
             rights: 'trainer',
         };
 
-    /**
-     * @deprecated This becomes obsolete with the Marketplace
-     */
     export const deleteVehicleTemplate: ActionReducer<DeleteVehicleTemplateAction> =
         {
             type: deleteVehicleTemplateActionSchema.shape.type.value,

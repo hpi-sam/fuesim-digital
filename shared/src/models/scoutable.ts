@@ -1,5 +1,6 @@
 import * as z from 'zod';
 import type { Immutable } from 'immer';
+import { countBy } from 'lodash-es';
 import { uuid, uuidSchema } from '../utils/uuid.js';
 import { type Patient, patientSchema } from './patient.js';
 import { mapImageSchema } from './map-image.js';
@@ -64,6 +65,13 @@ export const scoutableImages = {
 
 export function isPatientBystander(patient: Patient) {
     return patient.patientStatusCode.firstField.colorCode === 'B';
+}
+/** Bystanders are not patients, so they are left out of the count. */
+export function countPatientsByRealStatus(patients: readonly Patient[]) {
+    return countBy(
+        patients.filter((patient) => !isPatientBystander(patient)),
+        (patient) => patient.realStatus
+    );
 }
 export function isElementGenericScoutable(element: ScoutableElement) {
     return element.image.url.endsWith(scoutableImages.unviewed.generic);

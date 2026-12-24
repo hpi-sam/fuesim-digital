@@ -23,6 +23,7 @@ and this project does **not** adhere to [Semantic Versioning](https://semver.org
 - Importing exercises with a state prior 63 now results in alarm groups to not be wronly limited to 0.
 - The label of the "Sammlung entfernen" button in the collection management modal is now also readable when hovering over the button.
 - When a vehicle movement is blocked on the map, the vehicle now return to the correct location.
+- Migrating old exercises is now possible without errors.
 
 ## [1.0.0-rc.3] - 2026-10-04
 

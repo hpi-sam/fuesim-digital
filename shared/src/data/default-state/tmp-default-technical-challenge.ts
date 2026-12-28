@@ -6,7 +6,7 @@ import {
 } from '../../models/technical-challenge/state-machine.js';
 import type { TaskType } from '../../models/task-type.js';
 import type { TechnicalChallengeTemplate } from '../../models/technical-challenge/technical-challenge-template.js';
-import { newImageProperties } from '../../models/utils/image-properties.js';
+import { newUrlImageProperties } from '../../models/utils/image-properties.js';
 import type { UUID } from '../../utils/uuid.js';
 import type { UserGeneratedContent } from '../../models/user-generated-content.js';
 import { TypeAssertedObject } from '../../utils/type-asserted-object.js';
@@ -100,35 +100,35 @@ export namespace StateMachineTesting {
     // --- States ---
     export const patientDeadButExtinguished = newTechnicalChallengeState(
         'Patient verstorben, Feuer gelöscht',
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [],
         [],
         patientDeadButExtinguishedContent
     );
     export const treatedAndExtinguished = newTechnicalChallengeState(
         'Patient gerettet und Feuer gelöscht',
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [],
         [],
         treatedAndExtinguishedContent
     );
     export const burnedOutAndPatientDead = newTechnicalChallengeState(
         'Fahrzeug ausgebrannt und Patient verstorben',
-        newImageProperties('/assets/blue_car_burned_out.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_burned_out.png', 100, 1),
         [],
         [],
         burnedOutAndPatientDeadContent
     );
     export const burnedOutButRescued = newTechnicalChallengeState(
         'Fahrzeug ausgebrannt, Patient gerettet',
-        newImageProperties('/assets/blue_car_burned_out.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_burned_out.png', 100, 1),
         [],
         [],
         burnedOutButRescuedContent
     );
     export const onlyExtinguished = newTechnicalChallengeState(
         'Feuer gelöscht',
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [
             {
                 targetState: patientDeadButExtinguished.id,
@@ -144,7 +144,7 @@ export namespace StateMachineTesting {
     );
     export const onlyDead = newTechnicalChallengeState(
         'Patient verstorben',
-        newImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
         [
             {
                 targetState: patientDeadButExtinguished.id,
@@ -168,7 +168,7 @@ export namespace StateMachineTesting {
     );
     export const onlyTreated = newTechnicalChallengeState(
         'Patient gerettet',
-        newImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
         [
             {
                 targetState: treatedAndExtinguished.id,
@@ -184,7 +184,7 @@ export namespace StateMachineTesting {
     );
     export const initialState = newTechnicalChallengeState(
         'Ausgangslage',
-        newImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
         [
             {
                 targetState: onlyExtinguished.id,
@@ -297,7 +297,7 @@ export namespace StateMachineTesting {
 
     export const sm1AccessSecured = newTechnicalChallengeState(
         'Zugang gesichert',
-        newImageProperties(
+        newUrlImageProperties(
             '/assets/kellerexplosion/shored_and_cleared.png',
             300,
             1
@@ -312,7 +312,7 @@ export namespace StateMachineTesting {
     );
     export const sm1SecondaryCollapse = newTechnicalChallengeState(
         'Nachsturz eingetreten',
-        newImageProperties(
+        newUrlImageProperties(
             '/assets/kellerexplosion/secondary_collapse.png',
             300,
             1
@@ -327,7 +327,7 @@ export namespace StateMachineTesting {
     );
     export const sm1StructureUnstable = newTechnicalChallengeState(
         'Einsturzstelle instabil',
-        newImageProperties('/assets/kellerexplosion/base.png', 300, 1),
+        newUrlImageProperties('/assets/kellerexplosion/base.png', 300, 1),
         [
             {
                 targetState: sm1AccessSecured.id,
@@ -354,7 +354,7 @@ export namespace StateMachineTesting {
     export const sm2RescueSuccessful = newTechnicalChallengeState(
         'Rettung erfolgreich',
         // TODO: Replace with an image fitting a successful basement rescue
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [],
         [],
         {
@@ -366,7 +366,7 @@ export namespace StateMachineTesting {
     export const sm2PersonCritical = newTechnicalChallengeState(
         'Person notversorgt',
         // TODO: Replace with an image fitting a critically injured person from a basement explosion
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [],
         [],
         {
@@ -378,7 +378,7 @@ export namespace StateMachineTesting {
     export const sm2PersonDeceased = newTechnicalChallengeState(
         'Person verstorben',
         // TODO: Replace with an image fitting a fatal basement explosion outcome
-        newImageProperties('/assets/blue_car_burned_out.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_burned_out.png', 100, 1),
         [],
         [],
         {
@@ -390,7 +390,7 @@ export namespace StateMachineTesting {
     export const sm2PersonExtricatedConscious = newTechnicalChallengeState(
         'Person befreit (bei Bewusstsein)',
         // TODO: Replace with an image fitting a conscious person being treated after basement rescue
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [
             {
                 targetState: sm2RescueSuccessful.id,
@@ -407,7 +407,7 @@ export namespace StateMachineTesting {
     export const sm2PersonExtricatedUnconscious = newTechnicalChallengeState(
         'Person befreit (bewusstlos)',
         // TODO: Replace with an image fitting an unconscious person being treated after basement rescue
-        newImageProperties('/assets/blue_car_broken.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken.png', 100, 1),
         [
             {
                 targetState: sm2PersonCritical.id,
@@ -424,7 +424,7 @@ export namespace StateMachineTesting {
     export const sm2PersonLocated = newTechnicalChallengeState(
         'Person gefunden',
         // TODO: Replace with an image fitting a person found trapped under rubble in a basement
-        newImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
         [
             {
                 targetState: sm2PersonExtricatedConscious.id,
@@ -458,7 +458,7 @@ export namespace StateMachineTesting {
     export const sm2PersonMissing = newTechnicalChallengeState(
         'Person vermisst',
         // TODO: Replace with an image fitting a basement explosion scene with a missing person
-        newImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
+        newUrlImageProperties('/assets/blue_car_broken_burning.png', 100, 1),
         [
             {
                 targetState: sm2PersonLocated.id,
@@ -558,7 +558,7 @@ function buildDefaultTechnicalChallengeTemplate(): TechnicalChallengeTemplate {
             },
         },
         id: '9d629cfb-440e-4fe1-9155-ffdb6f97248f',
-        image: newImageProperties(
+        image: newUrlImageProperties(
             '/assets/blue_car_broken_burning.png',
             100,
             1

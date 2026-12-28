@@ -13,14 +13,6 @@ import {
     organisationMembershipRoleSchema,
 } from './organisation.js';
 
-export const getExerciseConfigResponseDataSchema = z.object({
-    autoDeleteDays: z.int().nonnegative(),
-    parallelExercisesEnabled: z.boolean(),
-});
-export type GetExerciseConfigResponseData = z.infer<
-    typeof getExerciseConfigResponseDataSchema
->;
-
 export const getExerciseResponseDataSchema = z.object({
     id: exerciseIdSchema,
     participantKey: participantKeySchema,

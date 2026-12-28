@@ -6,7 +6,7 @@ import { handleSimulationEvents } from '../utils/simulation.js';
 import { addPatient } from '../../../tests/utils/patients.spec.js';
 import { newVehicle } from '../../models/vehicle.js';
 import type { ParticipantKey } from '../../exercise-keys.js';
-import { newImageProperties } from '../../models/utils/image-properties.js';
+import { newUrlImage } from '../../models/utils/image-properties.js';
 import { newSimulatedRegionPositionIn } from '../../models/utils/position/simulated-region-position.js';
 import { cloneDeepMutable } from '../../utils/clone-deep.js';
 import { newVehicleArrivedEvent } from '../events/vehicle-arrived.js';
@@ -134,7 +134,7 @@ describe('transfer to hospital behavior', () => {
                             {},
                             0,
                             2,
-                            newImageProperties('', 0, 0),
+                            newUrlImage('', 0, 0),
                             newSimulatedRegionPositionIn(simulatedRegion.id),
                             occupation
                         );
@@ -165,7 +165,7 @@ describe('transfer to hospital behavior', () => {
                 {},
                 10,
                 2,
-                newImageProperties('', 0, 0),
+                newUrlImage('', 0, 0),
                 newSimulatedRegionPositionIn(uuid()),
                 newPatientTransferOccupation(uuid())
             );

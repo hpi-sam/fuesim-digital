@@ -15,7 +15,7 @@ type SpecificModel<Model extends FuesimCombinedType> = Extract<
     { type: Model }
 >;
 
-interface ReplaceOpts {
+export interface ReplaceOpts {
     old: ElementVersionId;
     new: ElementVersionId | null;
 }

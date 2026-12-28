@@ -38,6 +38,8 @@ import { cloneDeepMutable } from '../../utils/clone-deep.js';
 import { vehicleSchema } from '../../models/vehicle.js';
 import type { Vehicle } from '../../models/vehicle.js';
 import type { ExerciseConfiguration } from '../../models/exercise-configuration.js';
+import { getImageProperties } from '../../models/utils/image-properties.js';
+import { getTemplates } from '../../models/template.js';
 import { getElement } from './utils/get-element.js';
 import { deletePatient } from './patient.js';
 import { completelyLoadVehicle as completelyLoadVehicleHelper } from './utils/completely-load-vehicle.js';
@@ -395,8 +397,12 @@ export namespace VehicleActionReducers {
 
             if (isOnMap(vehicle)) {
                 const unloadPosition = currentCoordinatesOf(vehicle);
+                const imageProperties = getImageProperties(
+                    getTemplates(draftState, 'uploadedImage'),
+                    vehicle.image
+                );
                 const vehicleWidthInPosition = imageSizeToPosition(
-                    vehicle.image.aspectRatio * vehicle.image.height
+                    imageProperties.aspectRatio * imageProperties.height
                 );
 
                 const space =

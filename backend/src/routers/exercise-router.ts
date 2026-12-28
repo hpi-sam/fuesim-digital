@@ -1,6 +1,5 @@
 import {
     exerciseExistsResponseDataSchema,
-    getExerciseConfigResponseDataSchema,
     getExerciseResponseDataSchema,
     getExercisesResponseDataSchema,
     isExerciseKey,
@@ -13,20 +12,10 @@ import { Router } from 'express';
 import { castDraft } from 'immer';
 import type { ExerciseService } from '../database/services/exercise-service.js';
 import { ApiError, NotFoundError } from '../utils/http.js';
-import { Config } from '../config.js';
 import { isAuthenticatedMiddleware } from '../utils/http-handlers.js';
 
 export function createExerciseRouter(exerciseService: ExerciseService): Router {
     const router = Router();
-
-    router.route('/config').get(async (req, res) => {
-        res.send(
-            getExerciseConfigResponseDataSchema.encode({
-                parallelExercisesEnabled: Config.parallelExercisesEnabled,
-                autoDeleteDays: Config.autoDeleteDays,
-            })
-        );
-    });
 
     router.get('/exercises/', isAuthenticatedMiddleware, async (req, res) => {
         const orgIdRes = organisationIdSchema.safeParse(

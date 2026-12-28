@@ -30,10 +30,8 @@ import {
     VersionedElementModalData,
 } from '../../base-versioned-element-submodal';
 import { MessageService } from '../../../../../../../core/messages/message.service';
-import { getImageAspectRatio } from '../../../../../../../shared/functions/get-image-aspect-ratio';
 import { ImagePartialFormComponent } from '../image-partial-form/image-partial-form.component';
 import { MarketplaceFormSubmitButtonBarComponent } from '../../submit-button-bar/submit-button-bar.component';
-import { validateImage } from '../../../../../../../shared/validation/custom-validators.js';
 
 @Component({
     selector: 'app-material-template-form',
@@ -69,8 +67,8 @@ export class MaterialTemplateFormComponent implements BaseVersionedElementSubmod
         name: '',
         type: 'materialTemplate',
         image: {
-            url: '',
-            aspectRatio: 1,
+            type: 'uploadedImage',
+            uploadedImageId: '',
             height: 100,
         },
         overrideTreatmentRange: 0,
@@ -92,7 +90,6 @@ export class MaterialTemplateFormComponent implements BaseVersionedElementSubmod
             schema,
             stripEntityFromElementSchema(materialTemplateSchema)
         );
-        validateImage(schema.image);
     });
 
     constructor() {
@@ -105,24 +102,6 @@ export class MaterialTemplateFormComponent implements BaseVersionedElementSubmod
     }
     public async submitData() {
         const valuesOnSubmit = cloneDeepMutable(this.materialForm().value());
-        let aspectRatio;
-        try {
-            aspectRatio = await getImageAspectRatio(this.values().image.url);
-        } catch (error) {
-            this.messageService.postError({
-                title: 'Ungültige URL',
-                body: 'Bitte überprüfen Sie die Bildadresse.',
-                error,
-            });
-            return;
-        }
-
-        this.formOutput.dataSubmit({
-            ...valuesOnSubmit,
-            image: {
-                ...valuesOnSubmit.image,
-                aspectRatio,
-            },
-        });
+        this.formOutput.dataSubmit(valuesOnSubmit);
     }
 }

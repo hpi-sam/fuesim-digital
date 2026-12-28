@@ -155,9 +155,7 @@ export class VehicleFeatureManager extends MoveableFeatureManager<Vehicle> {
                 });
             });
     }
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature) => (this.getElementFromFeature(feature) as Vehicle).image
-    );
+    private readonly imageStyleHelper;
     private readonly nameStyleHelper = new NameStyleHelper(
         (feature) => {
             const vehicle = this.getElementFromFeature(feature) as Vehicle;
@@ -172,21 +170,24 @@ export class VehicleFeatureManager extends MoveableFeatureManager<Vehicle> {
     private readonly popupHelper = new ImagePopupHelper(this.olMap, this.layer);
 
     private readonly openPopupCircleStyleHelper = new CircleStyleHelper(
-        (feature) => ({
-            radius: Math.max(
-                (this.getElementFromFeature(feature) as Vehicle).image.height,
-                (this.getElementFromFeature(feature) as Vehicle).image.height *
-                    (this.getElementFromFeature(feature) as Vehicle).image
-                        .aspectRatio
-            ),
-            fill: new Fill({
-                color: '#00000000',
-            }),
-            stroke: new Stroke({
-                color: 'orange',
-                width: 10,
-            }),
-        }),
+        (feature) => {
+            const imageProperties = this.exerciseService.getImageProperties(
+                (this.getElementFromFeature(feature) as Vehicle).image
+            );
+            return {
+                radius: Math.max(
+                    imageProperties.height,
+                    imageProperties.height * imageProperties.aspectRatio
+                ),
+                fill: new Fill({
+                    color: '#00000000',
+                }),
+                stroke: new Stroke({
+                    color: 'orange',
+                    width: 10,
+                }),
+            };
+        },
         0.025,
         (_) => [0, 0]
     );
@@ -210,6 +211,11 @@ export class VehicleFeatureManager extends MoveableFeatureManager<Vehicle> {
                 ),
             new PointGeometryHelper(),
             1000
+        );
+
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature) => (this.getElementFromFeature(feature) as Vehicle).image,
+            exerciseService
         );
         this.layer.setStyle((feature, resolution) => {
             const styles = [

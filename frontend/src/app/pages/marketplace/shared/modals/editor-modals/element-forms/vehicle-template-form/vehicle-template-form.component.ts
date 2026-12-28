@@ -32,13 +32,11 @@ import {
     FormOutputInjectionToken,
     VersionedElementModalData,
 } from '../../base-versioned-element-submodal';
-import { MessageService } from '../../../../../../../core/messages/message.service';
-import { getImageAspectRatio } from '../../../../../../../shared/functions/get-image-aspect-ratio';
 import { MapEditorCardComponent } from '../../../../../../../shared/components/map-editor-card/map-editor-card.component';
 import { DisplayModelValidationComponent } from '../../../../../../../shared/validation/display-model-validation/display-model-validation.component';
 import { ImagePartialFormComponent } from '../image-partial-form/image-partial-form.component';
 import { MarketplaceFormSubmitButtonBarComponent } from '../../submit-button-bar/submit-button-bar.component';
-import { validateImage } from '../../../../../../../shared/validation/custom-validators.js';
+import { CollectionService } from '../../../../../../../core/collection.service.js';
 
 @Component({
     selector: 'app-vehicle-template-form-marketplace',
@@ -57,7 +55,7 @@ import { validateImage } from '../../../../../../../shared/validation/custom-val
     styleUrls: ['./vehicle-template-form.component.scss'],
 })
 export class VehicleTemplateFormMarketplaceComponent implements BaseVersionedElementSubmodal<VehicleTemplate> {
-    private readonly messageService = inject(MessageService);
+    protected readonly collectionService = inject(CollectionService);
 
     public readonly data =
         input.required<VersionedElementModalData<VehicleTemplate>>();
@@ -65,8 +63,8 @@ export class VehicleTemplateFormMarketplaceComponent implements BaseVersionedEle
         type: 'vehicleTemplate',
         id: uuid(),
         image: {
-            url: '',
-            aspectRatio: 1,
+            type: 'uploadedImage',
+            uploadedImageId: '',
             height: 100,
         },
         materialTemplateIds: [],
@@ -89,7 +87,6 @@ export class VehicleTemplateFormMarketplaceComponent implements BaseVersionedEle
             schema,
             stripEntityFromElementSchema(vehicleTemplateSchema)
         );
-        validateImage(schema.image);
     });
 
     public readonly availableMaterialTemplates = computed(() => {
@@ -121,25 +118,8 @@ export class VehicleTemplateFormMarketplaceComponent implements BaseVersionedEle
      */
     public async submitData() {
         const valuesOnSubmit = cloneDeepMutable(this.vehicleForm().value());
-        let aspectRatio;
-        try {
-            aspectRatio = await getImageAspectRatio(this.values().image.url);
-        } catch (error) {
-            this.messageService.postError({
-                title: 'Ungültige URL',
-                body: 'Bitte überprüfen Sie die Bildadresse.',
-                error,
-            });
-            return;
-        }
 
-        this.formOutput.dataSubmit({
-            ...valuesOnSubmit,
-            image: {
-                ...valuesOnSubmit.image,
-                aspectRatio,
-            },
-        });
+        this.formOutput.dataSubmit(valuesOnSubmit);
     }
 
     public getPersonnelTemplateById(id: string) {

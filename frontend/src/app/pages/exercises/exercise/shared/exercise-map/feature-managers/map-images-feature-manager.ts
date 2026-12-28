@@ -31,9 +31,7 @@ export class MapImageFeatureManager extends MoveableFeatureManager<MapImage> {
             mapInteractionsManager
         );
     }
-    private readonly imageStyleHelper = new ImageStyleHelper(
-        (feature) => (this.getElementFromFeature(feature) as MapImage).image
-    );
+    private readonly imageStyleHelper;
     private readonly popupHelper = new ImagePopupHelper(this.olMap, this.layer);
 
     constructor(
@@ -55,6 +53,11 @@ export class MapImageFeatureManager extends MoveableFeatureManager<MapImage> {
                 ),
             new PointGeometryHelper(),
             10_000
+        );
+        this.imageStyleHelper = new ImageStyleHelper(
+            (feature) =>
+                (this.getElementFromFeature(feature) as MapImage).image,
+            exerciseService
         );
         this.layer.setStyle((feature, resolution) => {
             const style = this.imageStyleHelper.getStyle(

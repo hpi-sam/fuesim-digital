@@ -6,13 +6,14 @@ import {
 } from '../../models/patient-health-state.js';
 import { newPatientTemplate } from '../../models/patient-template.js';
 import { healthPointsDefaults } from '../../models/utils/health-points.js';
-import type { ImageProperties } from '../../models/utils/image-properties.js';
+import type { UrlImageProperties } from '../../models/utils/image-properties.js';
 
-export const defaultPatientImage: ImageProperties = {
+export const defaultPatientImage = {
+    type: 'urlImage',
     url: '/assets/patient.svg',
     height: 80,
     aspectRatio: 1,
-};
+} satisfies UrlImageProperties;
 
 // returns the change needed to reach the targetHealth from startHealth in the time of phases
 function calculateHealthChange(

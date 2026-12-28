@@ -61,7 +61,11 @@
                             <div class="col">
                                 <div class="preview-image-container p-0">
                                     <img
-                                        [src]="template.image.url"
+                                        [src]="
+                                            exerciseService.getImageUrl(
+                                                template.image
+                                            )
+                                        "
                                         class="img-fluid rounded-start"
                                     />
                                 </div>

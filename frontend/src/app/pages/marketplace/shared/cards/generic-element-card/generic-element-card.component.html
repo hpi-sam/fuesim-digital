@@ -6,11 +6,11 @@
     [class.ghost]="showIndicator() === 'ghost'"
     [class.border-2]="showIndicator()"
 >
-    @if (image()) {
+    @if (imageUrl()) {
         @let imgHeight = small() ? 80 : 100;
         <div class="d-flex" [style.height.px]="imgHeight">
             <img
-                [src]="image()"
+                [src]="imageUrl()"
                 class="card-img-top p-3 m-auto object-fit-contain"
                 [style.max-height.px]="imgHeight"
             />

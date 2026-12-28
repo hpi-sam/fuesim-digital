@@ -3,285 +3,455 @@ import { produce } from 'immer';
 import type { ParticipantKey } from '../../exercise-keys.js';
 import type { ExerciseState } from '../../state.js';
 import { newExerciseState } from '../../state.js';
-import {
-    getDefaultTechnicalChallengeTemplate,
-    StateMachineTesting,
-} from '../../data/default-state/tmp-default-technical-challenge.js';
-import { newPersonnelFromTemplate } from '../personnel.js';
+import { newPersonnelFromTemplate, type Personnel } from '../personnel.js';
 import { defaultPersonnelTemplates } from '../../data/default-state/personnel-templates.js';
 import { lookupReducerFor } from '../../store/action-reducers/action-reducers.js';
 import { newMapPositionAt } from '../utils/position/map-position.js';
 import { newNoPosition } from '../utils/position/no-position.js';
 import { currentCoordinatesOf } from '../utils/position/position-helpers.js';
 import { newMapCoordinatesAt } from '../utils/position/map-coordinates.js';
+import { newImageProperties } from '../utils/image-properties.js';
 import { uuid } from '../../utils/uuid.js';
 import { isPersonnelAssigned } from '../../state-helpers/technical-challenge-assignment.js';
 import { newTechnicalChallengeFromTemplate } from './technical-challenge-template.js';
-import { getTaskProgress } from './state-machine.js';
+import type { TechnicalChallenge } from './technical-challenge.js';
+import {
+    type Guard,
+    type StateMachine,
+    type StateMachineState,
+    type Task,
+    type TaskGuard,
+    type Timer,
+    type TimerGuard,
+    type Transition,
+    currentStateOf,
+    getTaskProgress,
+    newTechnicalChallengeState,
+} from './state-machine.js';
 
-const tickInterval = 1000;
-const simulateOneTick = produce((draftState: WritableDraft<ExerciseState>) => {
+const seconds = (n: number) => n * 1000;
+const simulateSecond = produce((draftState: WritableDraft<ExerciseState>) => {
     lookupReducerFor('[Exercise] Tick').reducer(draftState, {
         type: '[Exercise] Tick',
-        tickInterval,
+        tickInterval: seconds(1),
         patientUpdates: [],
         refreshTreatments: true,
     });
 });
-function simulateNTicks(state: ExerciseState, n: number): ExerciseState {
-    let newState = state;
+function simulateSeconds(exercise: ExerciseState, n: number): ExerciseState {
+    let next = exercise;
     for (let i = 0; i < n; i++) {
-        newState = simulateOneTick(newState);
+        next = simulateSecond(next);
     }
-    return newState;
+    return next;
 }
-const assignPersonnel = produce(
-    lookupReducerFor(
-        '[TechnicalChallenge] Assign a personnel to technical challenge'
-    ).reducer
+
+const personnelA = newPersonnel();
+const personnelB = newPersonnel();
+function newPersonnel() {
+    return newPersonnelFromTemplate(
+        defaultPersonnelTemplates.san,
+        uuid(),
+        'no-vehicle',
+        newNoPosition()
+    );
+}
+
+/** An exercise at time 0 with {@link personnelA} and {@link personnelB} and no challenges */
+const baseExercise: ExerciseState = produce(
+    newExerciseState('123456' as ParticipantKey),
+    (draftState) => {
+        draftState.personnel[personnelA.id] = personnelA;
+        draftState.personnel[personnelB.id] = personnelB;
+    }
 );
 
-const emptyState: ExerciseState = newExerciseState('123456' as ParticipantKey);
-const challengeTemplate = getDefaultTechnicalChallengeTemplate();
-const challenge = {
-    ...newTechnicalChallengeFromTemplate(challengeTemplate, 0),
-    position: newMapPositionAt(newMapCoordinatesAt(0, 0)),
-};
-const stateMachine = Object.values(challenge.stateMachines).at(0)!;
-const personnelA = newPersonnelFromTemplate(
-    defaultPersonnelTemplates.san,
-    uuid(),
-    'no-vehicle',
-    newNoPosition()
-);
-const personnelB = newPersonnelFromTemplate(
-    defaultPersonnelTemplates.san,
-    uuid(),
-    'no-vehicle',
-    newNoPosition()
-);
+function newTask(name: string, totalDuration: number): Task {
+    return { id: uuid(), name, totalDuration };
+}
 
-const initialState: ExerciseState = produce(emptyState, (draftState) => {
-    draftState.technicalChallenges[challenge.id] = challenge;
-    draftState.personnel[personnelA.id] = personnelA;
-    draftState.personnel[personnelB.id] = personnelB;
-});
+function newTimer(name: string, totalDuration: number): Timer {
+    return { id: uuid() as Timer['id'], name, totalDuration };
+}
 
-const stateWithAssignedPersonnel: ExerciseState = assignPersonnel(
-    initialState,
+function isDone(task: Task): TaskGuard {
+    return { type: 'taskGuard', minProgress: 1, taskId: task.id };
+}
+
+function isExpired(timer: Timer): TimerGuard {
+    return { type: 'timerGuard', minProgress: 1, timerId: timer.id };
+}
+
+function transitionTo(target: StateMachineState, guard: Guard): Transition {
+    return { targetState: target.id, guard };
+}
+
+const image = newImageProperties('/assets/blue_car_burning.png', 100, 1);
+function newState(
+    title: string,
     {
-        type: '[TechnicalChallenge] Assign a personnel to technical challenge',
-        technicalChallengeId: challenge.id,
-        stateMachineId: stateMachine.id,
-        personnelId: personnelA.id,
-        taskId: StateMachineTesting.extinguishFireTask.id,
-        targetPosition: currentCoordinatesOf(challenge),
-    }
-);
-
-// for easy debugging of failing tests:
-let stateDict = '<state uuid>                        \t<state title>';
-for (const state of Object.values(stateMachine.states)) {
-    stateDict += `\n${state.id}\t${state.title}`;
+        tasks = [],
+        transitions = [],
+    }: { tasks?: Task[]; transitions?: Transition[] } = {}
+): StateMachineState {
+    return newTechnicalChallengeState(
+        title,
+        image,
+        transitions,
+        tasks.map((task) => task.id)
+    );
 }
-console.log(stateDict);
 
-describe('TechnicalChallenges', () => {
-    it('should not progress unassigned tasks', () => {
-        const state = simulateOneTick(initialState);
-        const resultingStateMachine =
-            state.technicalChallenges[challenge.id]!.stateMachines[
-                stateMachine.id
-            ]!;
-
-        expect(
-            getTaskProgress(
-                StateMachineTesting.rescuePatientTask.id,
-                resultingStateMachine
-            )
-        ).toStrictEqual({ timeSpent: 0, progressPercentage: 0 });
-        expect(
-            getTaskProgress(
-                StateMachineTesting.extinguishFireTask.id,
-                resultingStateMachine
-            )
-        ).toStrictEqual({ timeSpent: 0, progressPercentage: 0 });
-    });
-
-    it('should progress assigned tasks', () => {
-        const oneTickState = simulateOneTick(stateWithAssignedPersonnel);
-        const oneTickSM =
-            oneTickState.technicalChallenges[challenge.id]?.stateMachines[
-                stateMachine.id
-            ];
-        expect(
-            getTaskProgress(
-                StateMachineTesting.extinguishFireTask.id,
-                oneTickSM!
-            ).timeSpent
-        ).toBe(tickInterval);
-        expect(
-            getTaskProgress(
-                StateMachineTesting.rescuePatientTask.id,
-                oneTickSM!
-            ).timeSpent
-        ).toBe(0);
-        expect(oneTickSM?.currentStateId).toBe(
-            StateMachineTesting.initialState.id
-        );
-
-        const tenTickState = simulateNTicks(oneTickState, 9);
-        const tenTickSM =
-            tenTickState.technicalChallenges[challenge.id]?.stateMachines[
-                stateMachine.id
-            ];
-        expect(tenTickSM?.currentStateId).toBe(
-            StateMachineTesting.onlyExtinguished.id
-        );
-        expect(
-            getTaskProgress(
-                StateMachineTesting.extinguishFireTask.id,
-                tenTickSM!
-            ).timeSpent
-        ).toBe(tickInterval * 10);
-        expect(
-            getTaskProgress(
-                StateMachineTesting.rescuePatientTask.id,
-                tenTickSM!
-            ).timeSpent
-        ).toBe(0);
-    });
-
-    it('should transition on fulfilled timer guards', () => {
-        const patientDeadState = simulateNTicks(initialState, 30);
-        const patientDeadSM =
-            patientDeadState.technicalChallenges[challenge.id]!.stateMachines[
-                stateMachine.id
-            ]!;
-
-        expect(patientDeadSM.currentStateId).toBe(
-            StateMachineTesting.onlyDead.id
-        );
-
-        const bothFailedState = simulateNTicks(patientDeadState, 30);
-        const bothFailedSM =
-            bothFailedState.technicalChallenges[challenge.id]!.stateMachines[
-                stateMachine.id
-            ]!;
-        expect(bothFailedSM.currentStateId).toBe(
-            StateMachineTesting.burnedOutAndPatientDead.id
-        );
-    });
-
-    it('should check timer guards relative to the time of their creation', () => {
-        const alreadyRunning = simulateNTicks(initialState, 60);
-        const newChallenge = {
-            ...newTechnicalChallengeFromTemplate(
-                challengeTemplate,
-                alreadyRunning.currentTime
-            ),
-            position: newMapPositionAt(newMapCoordinatesAt(0, 0)),
-        };
-        const withNewChallenge = produce(alreadyRunning, (draft) => {
+function addChallengeTo(
+    exercise: ExerciseState,
+    {
+        initial,
+        states,
+        tasks = [],
+        timers = [],
+    }: {
+        initial: StateMachineState;
+        states: StateMachineState[];
+        tasks?: Task[];
+        timers?: Timer[];
+    }
+): { exercise: ExerciseState; challenge: TechnicalChallenge } {
+    const machineId = uuid() as StateMachine['id'];
+    const challenge: TechnicalChallenge = {
+        ...newTechnicalChallengeFromTemplate(
+            {
+                type: 'technicalChallengeTemplate',
+                id: uuid(),
+                name: 'Test technical challenge',
+                image,
+                primaryStateMachineId: machineId,
+                stateMachines: {
+                    [machineId]: {
+                        id: machineId,
+                        name: 'Test',
+                        initialStateId: initial.id,
+                        states: Object.fromEntries(
+                            states.map((state) => [state.id, state])
+                        ),
+                        tasks: Object.fromEntries(
+                            tasks.map((task) => [task.id, task])
+                        ),
+                        timers: Object.fromEntries(
+                            timers.map((timer) => [timer.id, timer])
+                        ),
+                    },
+                },
+            },
+            exercise.currentTime
+        ),
+        position: newMapPositionAt(newMapCoordinatesAt(0, 0)),
+    };
+    return {
+        challenge,
+        exercise: produce(exercise, (draftState) =>
             lookupReducerFor(
                 '[TechnicalChallenge] Create technical challenge'
-            ).reducer(draft, {
+            ).reducer(draftState, {
                 type: '[TechnicalChallenge] Create technical challenge',
-                technicalChallenge: newChallenge,
-            });
-        });
-        const newStateMachine = Object.values(newChallenge.stateMachines).at(
-            0
-        )!;
+                technicalChallenge: challenge,
+            })
+        ),
+    };
+}
 
-        const currentState = (state: ExerciseState) =>
-            state.technicalChallenges[newChallenge.id]?.stateMachines[
-                newStateMachine.id
-            ]?.currentStateId;
+// query / actions helpers
 
-        expect(currentState(withNewChallenge)).toBe(
-            StateMachineTesting.initialState.id
+function stateMachineIn(
+    exercise: ExerciseState,
+    challenge: TechnicalChallenge
+): StateMachine {
+    return exercise.technicalChallenges[challenge.id]!.stateMachines[
+        challenge.primaryStateMachineId
+    ]!;
+}
+
+function currentStateTitle(
+    exercise: ExerciseState,
+    challenge: TechnicalChallenge
+): string {
+    return currentStateOf(stateMachineIn(exercise, challenge)).title;
+}
+
+function timeSpentOn(
+    exercise: ExerciseState,
+    challenge: TechnicalChallenge,
+    task: Task
+): number {
+    return getTaskProgress(task.id, stateMachineIn(exercise, challenge))
+        .timeSpent;
+}
+
+function isAssigned(
+    exercise: ExerciseState,
+    challenge: TechnicalChallenge,
+    personnel: Personnel
+): boolean {
+    return isPersonnelAssigned(
+        personnel.id,
+        exercise.technicalChallenges[challenge.id]!
+    );
+}
+
+function assign(
+    exercise: ExerciseState,
+    challenge: TechnicalChallenge,
+    personnel: Personnel,
+    task: Task
+): ExerciseState {
+    return produce(exercise, (draftState) =>
+        lookupReducerFor(
+            '[TechnicalChallenge] Assign a personnel to technical challenge'
+        ).reducer(draftState, {
+            type: '[TechnicalChallenge] Assign a personnel to technical challenge',
+            technicalChallengeId: challenge.id,
+            stateMachineId: challenge.primaryStateMachineId,
+            personnelId: personnel.id,
+            taskId: task.id,
+            targetPosition: currentCoordinatesOf(challenge),
+        })
+    );
+}
+
+describe('Tasks', () => {
+    const extinguishFire = newTask('extinguishFire', seconds(10));
+    const rescuePatient = newTask('rescuePatient', seconds(10));
+
+    const rescued = newState('rescued');
+    const extinguished = newState('extinguished', {
+        tasks: [rescuePatient],
+        transitions: [transitionTo(rescued, isDone(rescuePatient))],
+    });
+    const burning = newState('burning', {
+        tasks: [extinguishFire, rescuePatient],
+        transitions: [transitionTo(extinguished, isDone(extinguishFire))],
+    });
+
+    const { exercise, challenge } = addChallengeTo(baseExercise, {
+        initial: burning,
+        states: [burning, extinguished, rescued],
+        tasks: [extinguishFire, rescuePatient],
+    });
+
+    it('should not progress without assigned personnel', () => {
+        const afterOneSecond = simulateSecond(exercise);
+
+        expect(timeSpentOn(afterOneSecond, challenge, extinguishFire)).toBe(0);
+        expect(timeSpentOn(afterOneSecond, challenge, rescuePatient)).toBe(0);
+    });
+
+    it('should progress with assigned personnel and trigger their transition once done', () => {
+        const assigned = assign(
+            exercise,
+            challenge,
+            personnelA,
+            extinguishFire
         );
 
-        const withNewChallenge1 = simulateOneTick(withNewChallenge);
-        expect(currentState(withNewChallenge1)).toBe(
-            StateMachineTesting.initialState.id
+        const afterOneSecond = simulateSecond(assigned);
+        expect(timeSpentOn(afterOneSecond, challenge, extinguishFire)).toBe(
+            seconds(1)
+        );
+        expect(timeSpentOn(afterOneSecond, challenge, rescuePatient)).toBe(0);
+        expect(currentStateTitle(afterOneSecond, challenge)).toBe(
+            burning.title
         );
 
-        const patientDeadState = simulateNTicks(withNewChallenge1, 29);
-        expect(currentState(patientDeadState)).toBe(
-            StateMachineTesting.onlyDead.id
+        const afterTenSeconds = simulateSeconds(assigned, 10);
+        expect(timeSpentOn(afterTenSeconds, challenge, extinguishFire)).toBe(
+            seconds(10)
         );
-
-        const bothFailedState = simulateNTicks(patientDeadState, 30);
-        expect(currentState(bothFailedState)).toBe(
-            StateMachineTesting.burnedOutAndPatientDead.id
+        expect(timeSpentOn(afterTenSeconds, challenge, rescuePatient)).toBe(0);
+        expect(currentStateTitle(afterTenSeconds, challenge)).toBe(
+            extinguished.title
         );
     });
 
-    it('should unassign personnel, if the assigned task is completed', () => {
-        const oneTickState = simulateOneTick(stateWithAssignedPersonnel);
-        const multipleAssignmentsState = assignPersonnel(oneTickState, {
-            type: '[TechnicalChallenge] Assign a personnel to technical challenge',
-            technicalChallengeId: challenge.id,
-            stateMachineId: stateMachine.id,
-            targetPosition: currentCoordinatesOf(challenge),
-            taskId: StateMachineTesting.rescuePatientTask.id,
-            personnelId: personnelB.id,
-        });
-        const onlyExtinguishedState = simulateNTicks(
-            multipleAssignmentsState,
-            9
+    it('should release their personnel once done', () => {
+        const aWorking = assign(
+            exercise,
+            challenge,
+            personnelA,
+            extinguishFire
         );
-        const onlyExtinguishedChallenge =
-            onlyExtinguishedState.technicalChallenges[challenge.id]!;
+        const bothWorking = assign(
+            simulateSecond(aWorking),
+            challenge,
+            personnelB,
+            rescuePatient
+        );
 
-        expect(
-            isPersonnelAssigned(personnelA.id, onlyExtinguishedChallenge)
-        ).toBeFalse();
-        expect(
-            isPersonnelAssigned(personnelB.id, onlyExtinguishedChallenge)
-        ).toBeTrue();
+        const fireExtinguished = simulateSeconds(bothWorking, 9);
+        expect(currentStateTitle(fireExtinguished, challenge)).toBe(
+            extinguished.title
+        );
+        expect(isAssigned(fireExtinguished, challenge, personnelA)).toBeFalse();
+        expect(isAssigned(fireExtinguished, challenge, personnelB)).toBeTrue();
 
-        const bothDoneState = simulateOneTick(onlyExtinguishedState);
-        expect(
-            isPersonnelAssigned(
-                personnelB.id,
-                bothDoneState.technicalChallenges[challenge.id]!
-            )
-        ).toBeFalse();
+        const patientRescued = simulateSecond(fireExtinguished);
+        expect(currentStateTitle(patientRescued, challenge)).toBe(
+            rescued.title
+        );
+        expect(isAssigned(patientRescued, challenge, personnelB)).toBeFalse();
+    });
+});
+
+describe('Timers', () => {
+    const rescuePatient = newTask('rescuePatient', seconds(10));
+
+    const fireSpreads = newTimer('fireSpreads', seconds(30));
+    const carBurnsOut = newTimer('carBurnsOut', seconds(60));
+
+    const burnedOut = newState('burnedOut');
+    const spreading = newState('spreading', {
+        transitions: [transitionTo(burnedOut, isExpired(carBurnsOut))],
+    });
+    const burning = newState('burning', {
+        tasks: [rescuePatient],
+        transitions: [transitionTo(spreading, isExpired(fireSpreads))],
     });
 
-    it('should unassign personnel, if the assigned task is no more available', () => {
-        const secondsBeforeStateChange =
-            StateMachineTesting.patientDeadTimerDuration / 1_000;
-        const nearlyStateChangedState = simulateNTicks(
-            initialState,
-            secondsBeforeStateChange - 1
-        );
+    const addFireTo = (exerciseToAddTo: ExerciseState) =>
+        addChallengeTo(exerciseToAddTo, {
+            initial: burning,
+            states: [burning, spreading, burnedOut],
+            tasks: [rescuePatient],
+            timers: [fireSpreads, carBurnsOut],
+        });
+    const { exercise, challenge } = addFireTo(baseExercise);
 
-        const tooLateAssignedState = assignPersonnel(nearlyStateChangedState, {
-            type: '[TechnicalChallenge] Assign a personnel to technical challenge',
-            technicalChallengeId: challenge.id,
-            stateMachineId: stateMachine.id,
-            personnelId: personnelA.id,
-            taskId: StateMachineTesting.rescuePatientTask.id,
-            targetPosition: currentCoordinatesOf(challenge),
+    it('should trigger their transition once expired', () => {
+        expect(currentStateTitle(exercise, challenge)).toBe(burning.title);
+        const shouldBeSpreading = simulateSeconds(exercise, 30);
+        expect(currentStateTitle(shouldBeSpreading, challenge)).toBe(
+            spreading.title
+        );
+        expect(
+            currentStateTitle(simulateSeconds(shouldBeSpreading, 30), challenge)
+        ).toBe(burnedOut.title);
+    });
+
+    it('should run from the creation of the challenge, not from the start of the exercise', () => {
+        const alreadyRunning = simulateSeconds(baseExercise, 60);
+        const lateFire = addFireTo(alreadyRunning);
+
+        expect(currentStateTitle(lateFire.exercise, lateFire.challenge)).toBe(
+            burning.title
+        );
+        expect(
+            currentStateTitle(
+                simulateSeconds(lateFire.exercise, 29),
+                lateFire.challenge
+            )
+        ).toBe(burning.title);
+        expect(
+            currentStateTitle(
+                simulateSeconds(lateFire.exercise, 30),
+                lateFire.challenge
+            )
+        ).toBe(spreading.title);
+    });
+
+    it('should release personnel whose task the new state no longer offers', () => {
+        const assignedTooLate = assign(
+            simulateSeconds(exercise, 29),
+            challenge,
+            personnelA,
+            rescuePatient
+        );
+        expect(isAssigned(assignedTooLate, challenge, personnelA)).toBeTrue();
+
+        const fireSpread = simulateSecond(assignedTooLate);
+        expect(currentStateTitle(fireSpread, challenge)).toBe(spreading.title);
+        expect(isAssigned(fireSpread, challenge, personnelA)).toBeFalse();
+    });
+});
+
+describe('andGuard', () => {
+    it('should only be fulfilled once all sub-guards are', () => {
+        const task = newTask('task', seconds(10));
+        const timer = newTimer('timer', seconds(30));
+        const state2 = newState('state2');
+        const state1 = newState('state1', {
+            tasks: [task],
+            transitions: [
+                transitionTo(state2, {
+                    type: 'andGuard',
+                    guards: [isDone(task), isExpired(timer)],
+                }),
+            ],
+        });
+        const { exercise, challenge } = addChallengeTo(baseExercise, {
+            initial: state1,
+            states: [state1, state2],
+            tasks: [task],
+            timers: [timer],
+        });
+        const assigned = assign(exercise, challenge, personnelA, task);
+
+        expect(
+            currentStateTitle(simulateSeconds(assigned, 29), challenge)
+        ).toBe(state1.title);
+        expect(
+            currentStateTitle(simulateSeconds(assigned, 30), challenge)
+        ).toBe(state2.title);
+    });
+});
+
+describe('notGuard', () => {
+    it('should be fulfilled when the wrapped guard is not', () => {
+        const task = newTask('task', seconds(10));
+        const state2 = newState('state2');
+        const state1 = newState('state1', {
+            transitions: [
+                transitionTo(state2, {
+                    type: 'notGuard',
+                    guard: isDone(task),
+                }),
+            ],
+        });
+        const { exercise, challenge } = addChallengeTo(baseExercise, {
+            initial: state1,
+            states: [state1, state2],
+            tasks: [task],
         });
 
-        expect(
-            isPersonnelAssigned(
-                personnelA.id,
-                tooLateAssignedState.technicalChallenges[challenge.id]!
-            )
-        ).toBeTrue();
-        const taskCancelledState = simulateOneTick(tooLateAssignedState);
+        expect(currentStateTitle(simulateSecond(exercise), challenge)).toBe(
+            state2.title
+        );
+    });
+
+    it('should not be fulfilled when the wrapped guard is', () => {
+        const task = newTask('task', seconds(1));
+        const state3 = newState('state3');
+        const state2 = newState('state2', {
+            transitions: [
+                transitionTo(state3, {
+                    type: 'notGuard',
+                    guard: isDone(task),
+                }),
+            ],
+        });
+        const state1 = newState('state1', {
+            tasks: [task],
+            transitions: [transitionTo(state2, isDone(task))],
+        });
+        const { exercise, challenge } = addChallengeTo(baseExercise, {
+            initial: state1,
+            states: [state1, state2, state3],
+            tasks: [task],
+        });
+        const taskFulfilled = simulateSecond(
+            assign(exercise, challenge, personnelA, task)
+        );
+        expect(currentStateTitle(taskFulfilled, challenge)).toBe(state2.title);
 
         expect(
-            isPersonnelAssigned(
-                personnelA.id,
-                taskCancelledState.technicalChallenges[challenge.id]!
-            )
-        ).toBeFalse();
+            currentStateTitle(simulateSecond(taskFulfilled), challenge)
+        ).toBe(state2.title);
     });
 });

@@ -64,6 +64,7 @@ import { fixValidation63 } from './63-fix-validation.js';
 import { patientsPzc64 } from './64-patients-pzc.js';
 import { addPatientProgressionPaused65 } from './65-add-patient-progression-paused.js';
 import { measureTemplatesMarketplace66 } from './66-measure-templates-marketplace.js';
+import { technicalChallengeTemplateMarketplace67 } from './67-technical-challenge-templates-marketplace.js';
 
 /**
  * Migrate a single action
@@ -157,4 +158,5 @@ export const migrations: {
     64: patientsPzc64,
     65: addPatientProgressionPaused65,
     66: measureTemplatesMarketplace66,
+    67: technicalChallengeTemplateMarketplace67,
 };

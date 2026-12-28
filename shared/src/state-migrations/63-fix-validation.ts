@@ -21,6 +21,7 @@ interface VehicleTemplate {
     name: string;
     patientCapacity: number;
     image: ImageProperties;
+    patientLoadMinutes: number;
 }
 
 interface Personnel {
@@ -94,7 +95,9 @@ function migrateVehicle(vehicle: Vehicle) {
     }
 }
 
-function migrateVehicleTemplate(vehicleTemplate: VehicleTemplate) {
+function migrateVehicleTemplate(
+    vehicleTemplate: Omit<VehicleTemplate, 'type'>
+) {
     if (vehicleTemplate.vehicleType.trim() === '') {
         vehicleTemplate.vehicleType = '-';
     }
@@ -222,6 +225,10 @@ type Action =
           alarmGroup: AlarmGroup;
       }
     | {
+          type: '[AlarmGroup] Edit AlarmGroupVehicle';
+          name: string;
+      }
+    | {
           type: '[AlarmGroup] Limit AlarmGroup';
           triggerLimit: number | null;
       }
@@ -249,8 +256,20 @@ type Action =
           sortedVehicleParameters: VehicleParameters[];
       }
     | {
+          type: '[Exercise] Import Templates';
+          partialExport: {
+              vehicleTemplates?: VehicleTemplate[];
+              mapImageTemplates?: MapImageTemplate[];
+          };
+      }
+    | {
           type: '[MapImage] Add MapImage';
           mapImage: MapImage;
+      }
+    | {
+          type: '[MapImage] Scale MapImage';
+          newHeight?: number | null;
+          newAspectRatio?: number | null;
       }
     | {
           type: '[MapImageTemplate] Add mapImageTemplate';
@@ -262,12 +281,28 @@ type Action =
           image: ImageProperties;
       }
     | {
+          type: '[RestrictedZone] Set capacity';
+          newCapacity: number;
+      }
+    | {
           type: '[Vehicle] Add vehicle';
           vehicleParameters: VehicleParameters;
       }
     | {
           type: '[Vehicle] Rename vehicle';
           name: string;
+      }
+    | {
+          type: '[VehicleTemplate] Add vehicleTemplate';
+          vehicleTemplate: VehicleTemplate;
+      }
+    | {
+          type: '[VehicleTemplate] Edit vehicleTemplate';
+          vehicleType: string;
+          name: string;
+          patientCapacity: number;
+          image: ImageProperties;
+          patientLoadMinutes: number;
       };
 
 function migrateTemplates(templates: Template[]) {
@@ -350,6 +385,12 @@ export const fixValidation63: Migration = {
             case '[Vehicle] Add vehicle':
                 migrateVehicleParamaters(typedAction.vehicleParameters);
                 break;
+            case '[VehicleTemplate] Add vehicleTemplate':
+                migrateVehicleTemplate(typedAction.vehicleTemplate);
+                break;
+            case '[VehicleTemplate] Edit vehicleTemplate':
+                migrateVehicleTemplate(typedAction);
+                break;
             case '[Emergency Operation Center] Send Alarm Group':
                 typedAction.sortedVehicleParameters.forEach(
                     migrateVehicleParamaters
@@ -357,6 +398,10 @@ export const fixValidation63: Migration = {
                 break;
             case '[MapImage] Add MapImage':
                 migrateMapImage(typedAction.mapImage);
+                break;
+            case '[MapImage] Scale MapImage':
+                typedAction.newAspectRatio ??= undefined;
+                typedAction.newHeight ??= undefined;
                 break;
             case '[MapImageTemplate] Add mapImageTemplate':
                 migrateMapImageTemplate(typedAction.mapImageTemplate);
@@ -388,10 +433,40 @@ export const fixValidation63: Migration = {
                     typedAction.name = '-';
                 }
                 break;
+            case '[AlarmGroup] Edit AlarmGroupVehicle':
+                if (typedAction.name.trim() === '') {
+                    typedAction.name = '-';
+                }
+                break;
             case '[Collection] Add Collection':
             case '[Collection] Upgrade Collection':
             case '[Collection] Remove Collection':
                 migrateTemplates(typedAction.overwriteTemplates);
+                break;
+            case '[RestrictedZone] Set capacity':
+                if (typedAction.newCapacity < 0) {
+                    typedAction.newCapacity = 0;
+                }
+                break;
+            case '[Exercise] Import Templates':
+                if (typedAction.partialExport.vehicleTemplates?.length) {
+                    for (const vehicleTemplate of typedAction.partialExport
+                        .vehicleTemplates) {
+                        migrateVehicleTemplate(vehicleTemplate);
+
+                        vehicleTemplate.patientLoadMinutes = 2;
+                        vehicleTemplate.name = vehicleTemplate.name.replaceAll(
+                            '???',
+                            '#'
+                        );
+                    }
+                }
+                if (typedAction.partialExport.mapImageTemplates?.length) {
+                    for (const mapImageTemplate of typedAction.partialExport
+                        .mapImageTemplates) {
+                        migrateMapImageTemplate(mapImageTemplate);
+                    }
+                }
                 break;
             default:
                 break;

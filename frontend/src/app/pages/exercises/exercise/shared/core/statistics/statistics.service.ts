@@ -10,6 +10,7 @@ import {
     isInVehicle,
     isInTransfer,
     isInViewport,
+    countPatientsByRealStatus,
 } from 'fuesim-digital-shared';
 import type {
     Personnel,
@@ -175,7 +176,7 @@ export class StatisticsService {
                     !client.isInWaitingRoom &&
                     client.role.mainRole === 'participant'
             ).length,
-            patients: countBy(patients, (patient) => patient.realStatus),
+            patients: countPatientsByRealStatus(patients),
             vehicles: countBy(vehicles, (vehicle) => vehicle.templateId),
             personnel: countBy(
                 personnel.filter(

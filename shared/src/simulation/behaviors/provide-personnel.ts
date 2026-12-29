@@ -18,12 +18,12 @@ export type ProvidePersonnelBehaviorState = Immutable<
 >;
 
 export function newProvidePersonnelBehaviorState(
-    vehicleTemplatePriorities?: UUID[]
+    vehicleTemplatePriorities: UUID[] = []
 ): ProvidePersonnelBehaviorState {
     return {
         type: 'providePersonnelBehavior',
         id: uuid(),
-        vehicleTemplatePriorities: vehicleTemplatePriorities ?? [],
+        vehicleTemplatePriorities,
     };
 }
 

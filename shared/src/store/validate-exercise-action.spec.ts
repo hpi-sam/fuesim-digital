@@ -28,21 +28,19 @@ describe('validateExerciseAction', () => {
     it("should reject everything that isn't an action object", () => {
         expect(() => validateExerciseAction(2 as any)).toThrow();
         expect(() => validateExerciseAction(true as any)).toThrow();
-        expect(() =>
-            validateExerciseAction(Error('anything') as any)
-        ).toThrow();
-        expect(() => validateExerciseAction({} as any)).toThrow();
-        expect(() => validateExerciseAction([] as any)).toThrow();
+        expect(() => validateExerciseAction(Error('anything'))).toThrow();
+        expect(() => validateExerciseAction({})).toThrow();
+        expect(() => validateExerciseAction([])).toThrow();
     });
 
     it('should reject an action object with an invalid type', () => {
-        expect(() => validateExerciseAction({ type: 'a' } as any)).toThrow();
+        expect(() => validateExerciseAction({ type: 'a' })).toThrow();
         expect(
             // there is a typo in the type
             () =>
                 validateExerciseAction({
                     type: '[Viewport] AddViewport',
-                } as any)
+                })
         ).toThrow(ZodError);
     });
 

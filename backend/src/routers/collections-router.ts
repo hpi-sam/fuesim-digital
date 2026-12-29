@@ -31,8 +31,8 @@ export function createCollectionsRouter(collectionService: CollectionService) {
             validator: (value: string) => value is U,
             paramName: string
         ) =>
-        (req: ExpressRequest, named?: string): U => {
-            const collectionEntityId = req.params[named ?? paramName];
+        (req: ExpressRequest, named: string = paramName): U => {
+            const collectionEntityId = req.params[named];
             if (
                 typeof collectionEntityId !== 'string' ||
                 !validator(collectionEntityId)

@@ -339,7 +339,7 @@ export class ExerciseService {
                         await exerciseRepoTransaction.getAllExercisesWithActionsCount()
                     ).map(async (exerciseEntity) => {
                         const exercise = new ActiveExercise(exerciseEntity);
-                        exercise.template = exerciseEntity.template ?? null;
+                        exercise.template = exerciseEntity.template;
                         exercise.incrementIdGenerator.setCurrent(
                             exerciseEntity.actionsCount!
                         );

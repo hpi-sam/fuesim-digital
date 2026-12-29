@@ -28,7 +28,7 @@ export class ActionWrapper {
             actionString: action,
             emitterId,
             index: index ?? exercise.incrementIdGenerator.next(),
-            id: id ?? undefined,
+            id,
         };
     }
 }

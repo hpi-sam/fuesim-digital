@@ -63,9 +63,9 @@ export function newRestrictedZone(
     color: string,
     nameVisible: boolean,
     capacityVisible: boolean,
-    vehicleRestrictions?: {
+    vehicleRestrictions: {
         readonly [vehicleType: string]: VehicleRestriction;
-    }
+    } = {}
 ): RestrictedZone {
     return {
         id: uuid(),
@@ -77,7 +77,7 @@ export function newRestrictedZone(
         color,
         nameVisible,
         capacityVisible,
-        vehicleRestrictions: vehicleRestrictions ?? {},
+        vehicleRestrictions,
     };
 }
 

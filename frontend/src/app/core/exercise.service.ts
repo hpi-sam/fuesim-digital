@@ -23,7 +23,7 @@ import {
     socketIoTransports,
     validateExerciseExport,
 } from 'fuesim-digital-shared';
-import { freeze, WritableDraft } from 'immer';
+import { freeze } from 'immer';
 import {
     debounceTime,
     filter,
@@ -205,18 +205,10 @@ export class ExerciseService {
             SocketResponse
         >(
             (exercise) =>
-                this.store.dispatch(
-                    createSetExerciseStateAction(
-                        exercise as WritableDraft<ExerciseState>
-                    )
-                ),
+                this.store.dispatch(createSetExerciseStateAction(exercise)),
             () => selectStateSnapshot(selectExerciseState, this.store),
             (action) =>
-                this.store.dispatch(
-                    createApplyServerActionAction(
-                        action as WritableDraft<ExerciseAction>
-                    )
-                ),
+                this.store.dispatch(createApplyServerActionAction(action)),
             async (action) => {
                 const response = await new Promise<SocketResponse>(
                     (resolve) => {

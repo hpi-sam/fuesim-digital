@@ -95,11 +95,11 @@ export class AlarmGroupItemComponent implements OnInit {
         );
     }
 
-    public limitAlarmGroup(limit: number | null) {
+    public limitAlarmGroup(limit: number | null = null) {
         this.exerciseService.proposeAction({
             type: '[AlarmGroup] Limit AlarmGroup',
             alarmGroupId: this.alarmGroup().id,
-            triggerLimit: this.hasTriggerLimit ? (limit ?? null) : null,
+            triggerLimit: this.hasTriggerLimit ? limit : null,
         });
     }
 

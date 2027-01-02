@@ -104,13 +104,13 @@ export namespace AlarmGroupActionReducers {
     export const limitAlarmGroup: ActionReducer<LimitAlarmGroupAction> = {
         type: limitAlarmGroupActionSchema.shape.type.value,
         actionSchema: limitAlarmGroupActionSchema,
-        reducer: (draftState, { alarmGroupId, triggerLimit }) => {
+        reducer: (draftState, { alarmGroupId, triggerLimit = null }) => {
             const alarmGroup = getElement(
                 draftState,
                 'alarmGroup',
                 alarmGroupId
             );
-            alarmGroup.triggerLimit = triggerLimit ?? null;
+            alarmGroup.triggerLimit = triggerLimit;
             return draftState;
         },
         rights: 'trainer',

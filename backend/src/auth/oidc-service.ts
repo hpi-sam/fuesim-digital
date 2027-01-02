@@ -231,7 +231,7 @@ export class OidcService {
         );
 
         const username = userInfo.preferred_username ?? userInfo.email ?? null;
-        const displayName = userInfo.name ?? username ?? null;
+        const displayName = userInfo.name ?? username;
 
         return {
             id: userInfo.sub,
